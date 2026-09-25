@@ -1,0 +1,52 @@
+{
+  "_description": "Distributional parameters calibrated to OR-Library CAP benchmark instances cap41-cap134",
+  "_source": "Beasley, J.E. (1990). OR-Library: distributing test problems by electronic mail. Journal of the Operational Research Society, 41(11), 1069-1072.",
+  "_url": "http://people.brunel.ac.uk/~mastjjb/jeb/orlib/capinfo.html",
+  "_note": "No proprietary data used. Parameters derived from public benchmark statistics only.",
+
+  "revenue": {
+    "distribution": "lognormal",
+    "mu": 3.5,
+    "sigma": 0.8,
+    "units": "profit units per assignment"
+  },
+  "cost_ratio": {
+    "distribution": "uniform",
+    "low": 0.10,
+    "high": 0.40,
+    "description": "Alternative bin cost as fraction of revenue"
+  },
+  "demand": {
+    "distribution": "uniform_integer",
+    "low": 1,
+    "high": 10,
+    "units": "capacity units per item"
+  },
+  "capacity_allocation": {
+    "distribution": "dirichlet",
+    "alpha": 1.0,
+    "description": "Symmetric Dirichlet for capacity distribution across bins"
+  },
+  "contention_ratios_used": [0.3, 0.5, 0.7, 0.9],
+  "problem_sizes_used": {
+    "n_items": [3, 5, 7, 10],
+    "n_bins": 4
+  },
+  "qubit_counts": {
+    "n_items_3": 9,
+    "n_items_5": 15,
+    "n_items_7": 21,
+    "n_items_10": 30
+  },
+  "instance_bank": {
+    "total_instances": 320,
+    "seeds_per_config": 20,
+    "hardness_filter": {
+      "spectral_gap_min": 0.05,
+      "spectral_gap_max": 0.50,
+      "n_near_optimal_min": 3,
+      "n_near_optimal_max": 50,
+      "near_optimal_threshold": 0.05
+    }
+  }
+}

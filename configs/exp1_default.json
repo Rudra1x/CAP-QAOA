@@ -1,0 +1,18 @@
+{
+  "_description": "Default config for Experiment 1: Optimizer comparison",
+  "backend":    "forte1_sim",
+  "optimizers": ["SPSA", "COBYLA", "ADAM", "AMSGrad", "Powell", "LBFGS", "NelderMead"],
+  "n_runs":     20,
+  "instance": {
+    "n_items":          5,
+    "n_bins":           4,
+    "contention_ratio": 0.7,
+    "seed":             1
+  },
+  "fixed": {
+    "warm_start":  "milp",
+    "cvar_alpha":  0.1,
+    "p":           1,
+    "n_shots":     1024
+  }
+}
