@@ -27,26 +27,49 @@
     "alpha": 1.0,
     "description": "Symmetric Dirichlet for capacity distribution across bins"
   },
+
   "contention_ratios_used": [0.3, 0.5, 0.7, 0.9],
+
   "problem_sizes_used": {
-    "n_items": [3, 5, 7, 10],
-    "n_bins": 4
+    "n_items": [3, 5, 7, 13],
+    "n_bins": 4,
+    "_note": "n_items=13 chosen for IQM Emerald 54-qubit target (52 qubits used)"
   },
+
   "qubit_counts": {
-    "n_items_3": 9,
-    "n_items_5": 15,
-    "n_items_7": 21,
-    "n_items_10": 30
+    "_note": "qubit count = n_items × n_bins, no variable elimination (formulation.md Section 3.3)",
+    "n_items_3_label_XS":  12,
+    "n_items_5_label_S":   20,
+    "n_items_7_label_M":   28,
+    "n_items_13_label_L":  52
   },
+
+  "hardware_targets": {
+    "XS_12q": "Ablation baseline only",
+    "S_20q":  "IQM Garnet physical device (fills full 20-qubit device)",
+    "M_28q":  "IQM Emerald physical device",
+    "L_52q":  "IQM Emerald physical device (near-full 54-qubit device)"
+  },
+
   "instance_bank": {
     "total_instances": 320,
     "seeds_per_config": 20,
-    "hardness_filter": {
-      "spectral_gap_min": 0.05,
-      "spectral_gap_max": 0.50,
-      "n_near_optimal_min": 3,
-      "n_near_optimal_max": 50,
-      "near_optimal_threshold": 0.05
-    }
+    "breakdown": "4 sizes × 4 contention levels × 20 seeds = 320"
+  },
+
+  "hardness_filter": {
+    "spectral_gap_min": 0.05,
+    "spectral_gap_max": 0.50,
+    "n_near_optimal_min": 3,
+    "n_near_optimal_max": 50,
+    "near_optimal_threshold_pct": 0.05,
+    "enumeration_sizes": [3, 5],
+    "_note": "Full enumeration only for n=3 (12q) and n=5 (20q). n=7 and n=13 use MILP certification only."
+  },
+
+  "fallback_strategy": {
+    "max_attempts": 5,
+    "seed_step": 100,
+    "description": "If instance fails hardness filter: retry with seed+100, up to 5 times"
   }
 }
