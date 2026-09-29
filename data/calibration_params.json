@@ -1,75 +1,49 @@
 {
   "_description": "Distributional parameters calibrated to OR-Library CAP benchmark instances cap41-cap134",
-  "_source": "Beasley, J.E. (1990). OR-Library: distributing test problems by electronic mail. Journal of the Operational Research Society, 41(11), 1069-1072.",
+  "_source": "Beasley, J.E. (1990). OR-Library. Journal of the Operational Research Society, 41(11), 1069-1072.",
   "_url": "http://people.brunel.ac.uk/~mastjjb/jeb/orlib/capinfo.html",
-  "_note": "No proprietary data used. Parameters derived from public benchmark statistics only.",
-
-  "revenue": {
-    "distribution": "lognormal",
-    "mu": 3.5,
-    "sigma": 0.8,
-    "units": "profit units per assignment"
-  },
-  "cost_ratio": {
-    "distribution": "uniform",
-    "low": 0.10,
-    "high": 0.40,
-    "description": "Alternative bin cost as fraction of revenue"
-  },
-  "demand": {
-    "distribution": "uniform_integer",
-    "low": 1,
-    "high": 10,
-    "units": "capacity units per item"
-  },
-  "capacity_allocation": {
-    "distribution": "dirichlet",
-    "alpha": 1.0,
-    "description": "Symmetric Dirichlet for capacity distribution across bins"
-  },
-
-  "contention_ratios_used": [0.3, 0.5, 0.7, 0.9],
-
+  "_note": "No proprietary data used.",
+  "revenue": {"distribution": "lognormal", "mu": 3.5, "sigma": 0.8, "units": "profit units per assignment"},
+  "cost_ratio": {"distribution": "uniform", "low": 0.10, "high": 0.40, "description": "Alternative bin cost as fraction of revenue"},
+  "demand": {"distribution": "uniform_integer", "low": 1, "high": 10, "units": "capacity units per item"},
+  "capacity_allocation": {"distribution": "dirichlet", "alpha": 1.0},
+  "contention_ratios_used": [0.5, 0.7, 0.9],
+  "_contention_note": "c=0.3 removed: n_near_optimal consistently > 50, landscape too flat for meaningful QAOA comparison",
   "problem_sizes_used": {
     "n_items": [3, 5, 7, 13],
     "n_bins": 4,
-    "_note": "n_items=13 chosen for IQM Emerald 54-qubit target (52 qubits used)"
+    "_note": "n_items=13 targets IQM Emerald 54-qubit device (52 qubits used)"
   },
-
   "qubit_counts": {
-    "_note": "qubit count = n_items × n_bins, no variable elimination (formulation.md Section 3.3)",
-    "n_items_3_label_XS":  12,
-    "n_items_5_label_S":   20,
-    "n_items_7_label_M":   28,
-    "n_items_13_label_L":  52
+    "_note": "qubit count = n_items x n_bins, no variable elimination (formulation.md Section 3.3)",
+    "n_items_3_label_XS": 12,
+    "n_items_5_label_S":  20,
+    "n_items_7_label_M":  28,
+    "n_items_13_label_L": 52
   },
-
   "hardware_targets": {
     "XS_12q": "Ablation baseline only",
     "S_20q":  "IQM Garnet physical device (fills full 20-qubit device)",
     "M_28q":  "IQM Emerald physical device",
     "L_52q":  "IQM Emerald physical device (near-full 54-qubit device)"
   },
-
   "instance_bank": {
-    "total_instances": 320,
+    "total_instances": 240,
     "seeds_per_config": 20,
-    "breakdown": "4 sizes × 4 contention levels × 20 seeds = 320"
+    "breakdown": "4 sizes x 3 contention levels x 20 seeds = 240"
   },
-
   "hardness_filter": {
-    "spectral_gap_min": 0.05,
-    "spectral_gap_max": 0.50,
     "n_near_optimal_min": 3,
     "n_near_optimal_max": 50,
     "near_optimal_threshold_pct": 0.05,
+    "feasible_energy_gap_min": 0.0,
+    "_gap_note": "feasible_energy_gap > 0 ensures non-degenerate optimal",
     "enumeration_sizes": [3, 5],
-    "_note": "Full enumeration only for n=3 (12q) and n=5 (20q). n=7 and n=13 use MILP certification only."
+    "_enum_note": "Enumeration for n=3,5 only. n=7 and n=13 use MILP only."
   },
-
   "fallback_strategy": {
     "max_attempts": 5,
     "seed_step": 100,
-    "description": "If instance fails hardness filter: retry with seed+100, up to 5 times"
+    "description": "If instance fails: regenerate with seed+100, overwrite original file path, retry up to 5 times"
   }
 }

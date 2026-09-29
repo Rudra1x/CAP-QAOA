@@ -10,7 +10,7 @@ Instance bank specification (from docs/formulation.md):
     n_items ∈ {3, 5, 7, 13},  n_bins = 4 (fixed)
     contention ∈ {0.3, 0.5, 0.7, 0.9}
     seeds 1–20 per configuration
-    total: 4 × 4 × 20 = 320 instances
+    total: 4 × 3 × 20 = 240 instances
 
 Qubit counts (no variable elimination — see formulation.md Section 3.3):
     n=3,  m=4 → 12 qubits  (label: XS)
@@ -78,7 +78,7 @@ CAL = {
 
 STUDY_SIZES       = [3, 5, 7, 13]     # n_items values
 STUDY_N_BINS      = 4                  # fixed throughout
-STUDY_CONTENTIONS = [0.3, 0.5, 0.7, 0.9]
+STUDY_CONTENTIONS = [0.5, 0.7, 0.9]     # c=0.3 removed: landscape too flat
 STUDY_SEEDS       = list(range(1, 21)) # seeds 1–20
 
 QUBIT_COUNTS = {3: 12, 5: 20, 7: 28, 13: 52}   # n_items → qubits (= n_items × 4)
@@ -287,9 +287,9 @@ def generate_all_instances(
 
     Configuration (formulation.md Section 1.2):
         n_items ∈ {3, 5, 7, 13},  n_bins = 4
-        contention ∈ {0.3, 0.5, 0.7, 0.9}
+        contention ∈ {0.5, 0.7, 0.9}   (c=0.3 removed — landscape too flat)
         seeds 1–20 per configuration
-        total: 320 instances
+        total: 240 instances
 
     Returns
     -------

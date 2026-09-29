@@ -1,124 +1,210 @@
 """
 metrics.py
 ==========
-All metrics used in the paper.
+All metrics used in the CAP-QAOA study.
 
-Every result in the paper is computed through these functions.
-Do not compute approximation ratios anywhere else.
+Every approximation ratio reported in the paper is computed through
+approximation_ratio() in this file. Do not compute ARs anywhere else.
+
+Design decisions (from Phase 3 proposal)
+-----------------------------------------
+- approximation_ratio: clipped to [0,1], raises ValueError if milp_optimal <= 0
+- cvar_decode: accepts list of (bitstring, energy) tuples — energy pre-computed
+  in qaoa_solver.py, this function only does the CVaR math
+- aggregate_runs: optimal_threshold configurable, default 0.99
+
+References
+----------
+- Formulation.md Section 10 (metric definitions)
+- Barkoutsos et al. 2020 (CVaR definition)
 """
 
 from __future__ import annotations
 
 from typing import Optional
+
 import numpy as np
 import pandas as pd
 
 
+# ── Approximation ratio ───────────────────────────────────────────────────────
+
 def approximation_ratio(
     solver_objective: float,
-    milp_optimal: float,
+    milp_optimal:     float,
 ) -> float:
     """
-    Compute the approximation ratio.
+    Compute the approximation ratio for a CAP solver result.
 
-    approximation_ratio = solver_objective / milp_optimal
+    AR = solver_objective / milp_optimal
 
-    For maximization: ratio ∈ (0, 1], where 1.0 = optimal.
-    A ratio of 0.95 means the solver found 95% of the optimal value.
+    AR = 1.0  → solver found the globally optimal solution
+    AR = 0.95 → solver found 95% of the optimal objective value
 
     Parameters
     ----------
     solver_objective : float
-        Objective value achieved by the solver being evaluated.
+        Best CAP objective value (profit) found by the solver.
     milp_optimal : float
         MILP-certified globally optimal objective value.
+        Must be strictly positive — CAP profit is always > 0 in this study.
 
     Returns
     -------
     float
-        Approximation ratio. Clipped to [0, 1].
+        Approximation ratio clipped to [0.0, 1.0].
+
+    Raises
+    ------
+    ValueError
+        If milp_optimal <= 0 (invalid — MILP must certify a positive profit).
     """
     if milp_optimal <= 0:
         raise ValueError(
-            f"milp_optimal must be positive, got {milp_optimal}. "
-            "Check that the CAP instance has positive profit."
+            f"milp_optimal must be strictly positive, got {milp_optimal}. "
+            "Run MILP on the instance and verify status == 'Optimal'."
         )
-    ratio = solver_objective / milp_optimal
-    return float(np.clip(ratio, 0.0, 1.0))
+    ar = solver_objective / milp_optimal
+    return float(np.clip(ar, 0.0, 1.0))
 
 
-def aggregate_runs(results: list[dict]) -> dict:
+# ── CVaR decode ───────────────────────────────────────────────────────────────
+
+def cvar_decode(
+    shot_distribution: list[tuple[str, float]],
+    alpha:             float,
+) -> float:
     """
-    Aggregate metrics across multiple independent runs.
+    Compute CVaR (Conditional Value at Risk) from a QAOA shot distribution.
+
+    CVaR_alpha = mean energy of the best alpha-fraction of shots.
+
+    For minimization: "best" means lowest energy.
+    With 1024 shots and alpha=0.1: average over the 103 lowest-energy shots.
+
+    Reference: Barkoutsos et al. (2020), formulation.md Section 5.5.
+
+    Parameters
+    ----------
+    shot_distribution : list[tuple[str, float]]
+        List of (bitstring, energy) pairs from one circuit execution.
+        Each entry is one measurement outcome and its QUBO energy.
+        Energy is pre-computed in qaoa_solver.py — not computed here.
+    alpha : float
+        CVaR quantile in (0, 1].
+        alpha=0.1 → average best 10% of shots.
+        alpha=1.0 → standard expectation value (no CVaR).
+
+    Returns
+    -------
+    float
+        CVaR energy (lower = better, minimization convention).
+
+    Raises
+    ------
+    ValueError
+        If shot_distribution is empty or alpha not in (0, 1].
+    """
+    if not shot_distribution:
+        raise ValueError("shot_distribution is empty.")
+    if not (0 < alpha <= 1.0):
+        raise ValueError(f"alpha must be in (0, 1], got {alpha}.")
+
+    energies = sorted(e for _, e in shot_distribution)   # ascending
+    k        = max(1, int(np.ceil(alpha * len(energies))))
+    return float(np.mean(energies[:k]))
+
+
+# ── Aggregate across runs ─────────────────────────────────────────────────────
+
+def aggregate_runs(
+    results:           list[dict],
+    optimal_threshold: float = 0.99,
+) -> dict:
+    """
+    Aggregate metrics across multiple independent QAOA runs.
+
+    Inputs: list of per-run result dicts, each must contain:
+        approximation_ratio : float
+        n_repaired          : int
+        n_iterations        : int
+        runtime_s           : float
+        objective           : float
 
     Parameters
     ----------
     results : list[dict]
-        Each dict must have keys: approximation_ratio, n_repaired,
-        n_iterations, runtime_s, objective.
+        Minimum 1 run. Typically 20 runs per experiment configuration.
+    optimal_threshold : float
+        A run is counted as "optimal" if AR >= this value. Default 0.99.
 
     Returns
     -------
-    dict with:
-        mean_ar, std_ar, best_ar, worst_ar       (approximation ratio)
-        mean_n_repaired, std_n_repaired           (constraint violations)
-        mean_iterations, std_iterations           (optimizer iterations)
-        mean_runtime_s                            (wall-clock time)
-        n_runs                                    (number of runs)
-        n_optimal                                 (runs achieving AR >= 0.99)
-        optimal_probability                       (fraction of optimal runs)
+    dict with keys (formulation.md Section 10):
+        mean_ar, std_ar, best_ar, worst_ar
+        mean_n_repaired, std_n_repaired
+        mean_iterations, std_iterations
+        mean_runtime_s
+        n_runs, n_optimal, optimal_probability
     """
-    ars         = [r["approximation_ratio"] for r in results]
-    n_repaireds = [r["n_repaired"]          for r in results]
-    iters       = [r["n_iterations"]        for r in results]
-    runtimes    = [r["runtime_s"]           for r in results]
+    if not results:
+        raise ValueError("results list is empty.")
 
-    n_optimal = sum(1 for ar in ars if ar >= 0.99)
+    ars        = np.array([r["approximation_ratio"] for r in results])
+    n_repaired = np.array([r["n_repaired"]          for r in results])
+    iters      = np.array([r["n_iterations"]        for r in results])
+    runtimes   = np.array([r["runtime_s"]           for r in results])
+
+    n_optimal = int(np.sum(ars >= optimal_threshold))
 
     return {
-        "mean_ar":            float(np.mean(ars)),
-        "std_ar":             float(np.std(ars)),
-        "best_ar":            float(np.max(ars)),
-        "worst_ar":           float(np.min(ars)),
-        "mean_n_repaired":    float(np.mean(n_repaireds)),
-        "std_n_repaired":     float(np.std(n_repaireds)),
-        "mean_iterations":    float(np.mean(iters)),
-        "std_iterations":     float(np.std(iters)),
-        "mean_runtime_s":     float(np.mean(runtimes)),
-        "n_runs":             len(results),
-        "n_optimal":          n_optimal,
+        "mean_ar":             float(np.mean(ars)),
+        "std_ar":              float(np.std(ars)),
+        "best_ar":             float(np.max(ars)),
+        "worst_ar":            float(np.min(ars)),
+        "mean_n_repaired":     float(np.mean(n_repaired)),
+        "std_n_repaired":      float(np.std(n_repaired)),
+        "mean_iterations":     float(np.mean(iters)),
+        "std_iterations":      float(np.std(iters)),
+        "mean_runtime_s":      float(np.mean(runtimes)),
+        "n_runs":              len(results),
+        "n_optimal":           n_optimal,
         "optimal_probability": n_optimal / len(results),
     }
 
 
+# ── Convergence stats ─────────────────────────────────────────────────────────
+
 def convergence_stats(
     iteration_log: list[dict],
-    milp_optimal: float,
-    target_ar: float = 0.90,
+    milp_optimal:  float,
+    target_ar:     float = 0.90,
 ) -> dict:
     """
-    Analyze convergence behavior over optimization iterations.
+    Analyse convergence behaviour across optimizer iterations.
 
     Parameters
     ----------
     iteration_log : list[dict]
-        Each entry: {'iteration': int, 'objective': float}
         One entry per optimizer function evaluation.
+        Each dict must contain: {'iteration': int, 'objective': float}
     milp_optimal : float
         MILP-certified optimal for AR computation.
     target_ar : float
-        Target approximation ratio (default 0.90) for convergence speed.
+        Convergence speed target. Default 0.90 (90% of optimal).
 
     Returns
     -------
     dict with:
         iterations_to_target : int or None
-            Number of iterations to first reach target_ar. None if not reached.
-        final_ar : float
-            AR of the final iteration.
-        ar_curve : list[float]
-            AR at each iteration (for plotting convergence curves).
+            First iteration where AR >= target_ar. None if never reached.
+        final_ar    : float   AR at the final iteration
+        best_ar     : float   highest AR seen at any iteration
+        ar_curve    : list[float]  AR at each iteration (for plotting)
     """
+    if not iteration_log:
+        raise ValueError("iteration_log is empty.")
+
     ar_curve = [
         approximation_ratio(entry["objective"], milp_optimal)
         for entry in iteration_log
@@ -127,63 +213,37 @@ def convergence_stats(
     iterations_to_target = None
     for i, ar in enumerate(ar_curve):
         if ar >= target_ar:
-            iterations_to_target = i + 1
+            iterations_to_target = i + 1   # 1-indexed
             break
 
     return {
         "iterations_to_target": iterations_to_target,
-        "final_ar":             ar_curve[-1] if ar_curve else 0.0,
+        "final_ar":             ar_curve[-1],
+        "best_ar":              float(max(ar_curve)),
         "ar_curve":             ar_curve,
     }
 
 
-def cvar_decode(
-    shot_distribution: list[tuple[str, float]],
-    alpha: float,
-) -> float:
-    """
-    Compute CVaR (Conditional Value at Risk) from a shot distribution.
-
-    CVaR_alpha = mean energy of the best alpha-fraction of shots.
-
-    Parameters
-    ----------
-    shot_distribution : list[tuple[str, float]]
-        List of (bitstring, energy) pairs from QAOA measurement.
-    alpha : float
-        CVaR quantile. 0.1 means take the best 10% of shots.
-        alpha = 1.0 is standard QAOA expectation value.
-
-    Returns
-    -------
-    float
-        CVaR energy estimate. Lower is better (minimization convention).
-    """
-    if not shot_distribution:
-        raise ValueError("Empty shot distribution")
-
-    energies = sorted([e for _, e in shot_distribution])
-    k = max(1, int(np.ceil(alpha * len(energies))))
-    return float(np.mean(energies[:k]))
-
+# ── Results → DataFrame ───────────────────────────────────────────────────────
 
 def results_to_dataframe(
-    all_results: list[dict],
+    results:       list[dict],
     extra_columns: Optional[list[str]] = None,
 ) -> pd.DataFrame:
     """
-    Convert a list of run results to a tidy DataFrame for analysis.
+    Convert a list of per-run result dicts to a tidy DataFrame.
+
+    Standard columns extracted automatically. Pass extra_columns for
+    any experiment-specific fields (e.g. 'cvar_alpha', 'warm_start').
 
     Parameters
     ----------
-    all_results : list[dict]
-        Raw result dicts from experiment_runner.
+    results : list[dict]
     extra_columns : list[str], optional
-        Additional columns to extract from each result dict.
 
     Returns
     -------
-    pd.DataFrame
+    pd.DataFrame — one row per run
     """
     base_columns = [
         "optimizer", "backend", "warm_start", "cvar_alpha", "p",
@@ -192,31 +252,52 @@ def results_to_dataframe(
         "runtime_s", "objective", "milp_optimal",
     ]
     if extra_columns:
-        base_columns.extend(extra_columns)
+        base_columns = base_columns + [
+            c for c in extra_columns if c not in base_columns
+        ]
 
-    rows = []
-    for r in all_results:
-        row = {col: r.get(col, None) for col in base_columns}
-        rows.append(row)
-
+    rows = [{col: r.get(col) for col in base_columns} for r in results]
     return pd.DataFrame(rows)
 
 
-def summary_table(df: pd.DataFrame, group_by: list[str]) -> pd.DataFrame:
+# ── Summary table ─────────────────────────────────────────────────────────────
+
+def summary_table(
+    df:       pd.DataFrame,
+    group_by: list[str],
+) -> pd.DataFrame:
     """
-    Produce a summary table grouped by the given columns.
+    Produce a grouped summary table from a results DataFrame.
+
+    Aggregates mean_ar, std_ar, best_ar, mean_n_repaired,
+    mean_iterations, and n_runs for each group.
+
+    Parameters
+    ----------
+    df : pd.DataFrame
+        Output of results_to_dataframe.
+    group_by : list[str]
+        Columns to group by, e.g. ['optimizer', 'backend'].
+
+    Returns
+    -------
+    pd.DataFrame — one row per group, sorted by mean_ar descending.
 
     Example
     -------
-    summary_table(df, group_by=['optimizer', 'backend'])
-
-    Returns mean_ar, std_ar, mean_n_repaired, mean_iterations per group.
+    summary_table(df, group_by=["optimizer", "backend"])
     """
-    return df.groupby(group_by).agg(
-        mean_ar=("approximation_ratio", "mean"),
-        std_ar=("approximation_ratio", "std"),
-        best_ar=("approximation_ratio", "max"),
-        mean_n_repaired=("n_repaired", "mean"),
-        mean_iterations=("n_iterations", "mean"),
-        n_runs=("approximation_ratio", "count"),
-    ).round(4)
+    agg = (
+        df.groupby(group_by)
+        .agg(
+            mean_ar          = ("approximation_ratio", "mean"),
+            std_ar           = ("approximation_ratio", "std"),
+            best_ar          = ("approximation_ratio", "max"),
+            mean_n_repaired  = ("n_repaired",          "mean"),
+            mean_iterations  = ("n_iterations",        "mean"),
+            n_runs           = ("approximation_ratio", "count"),
+        )
+        .round(4)
+        .sort_values("mean_ar", ascending=False)
+    )
+    return agg

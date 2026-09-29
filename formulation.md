@@ -182,11 +182,11 @@ paper's methodology section.
 
 ### 2.5 Energy Evaluation
 
-For a binary vector x ∈ {0,1}^N:
+For a binary vector x ∈ {0,1}^N (Q upper triangular):
 
 ```
-E(x)  =  x^T · Q_sym · x
-       =  Σ_a Q_sym[a][a] · x[a]  +  Σ_{a<b} Q_sym[a][b] · x[a] · x[b]
+E(x)  =  x^T Q x
+       =  Σ_a Q[a][a] · x[a]  +  Σ_{a<b} Q[a][b] · x[a] · x[b]
 ```
 
 Lower energy = better solution (minimization convention).
@@ -223,21 +223,29 @@ x_a = 0  ↔  σ^z_a = +1  (spin up)
 x_a = 1  ↔  σ^z_a = -1  (spin down)
 ```
 
-Substituting into x^T Q_sym x and expanding:
+Substituting into x^T Q x (Q upper triangular) and expanding:
 
-For diagonal terms Q_sym[a][a]:
+For diagonal terms Q[a][a]:
 ```
-Q_sym[a][a] · x_a  =  Q_sym[a][a] · (1 - σ^z_a) / 2
-                    =  Q_sym[a][a]/2  -  Q_sym[a][a]/2 · σ^z_a
+Q[a][a] · x_a  =  Q[a][a] · (1 - σ^z_a) / 2
+               =  Q[a][a]/2  -  Q[a][a]/2 · σ^z_a
+
+→ contributes  +Q[a][a]/2  to offset
+→ contributes  -Q[a][a]/2  to h[a]
 ```
 
-For off-diagonal terms Q_sym[a][b] (a ≠ b):
+For off-diagonal terms Q[a][b] (a < b only, upper triangular):
 ```
-Q_sym[a][b] · x_a · x_b
-  =  Q_sym[a][b] · (1 - σ^z_a)(1 - σ^z_b) / 4
-  =  Q_sym[a][b]/4  -  Q_sym[a][b]/4 · σ^z_a
-                    -  Q_sym[a][b]/4 · σ^z_b
-                    +  Q_sym[a][b]/4 · σ^z_a · σ^z_b
+Q[a][b] · x_a · x_b
+  =  Q[a][b] · (1 - σ^z_a)(1 - σ^z_b) / 4
+  =  Q[a][b]/4  -  Q[a][b]/4 · σ^z_a
+                -  Q[a][b]/4 · σ^z_b
+                +  Q[a][b]/4 · σ^z_a · σ^z_b
+
+→ contributes  +Q[a][b]/4  to offset
+→ contributes  -Q[a][b]/4  to h[a]
+→ contributes  -Q[a][b]/4  to h[b]
+→ contributes  +Q[a][b]/4  to J[a][b]
 ```
 
 ### 3.2 Ising Hamiltonian
@@ -254,11 +262,31 @@ where:
 H_Ising(σ)  =  Σ_{a<b} J[a][b] · σ^z_a · σ^z_b
              +  Σ_a    h[a]    · σ^z_a
 
-J[a][b]  =  Q_sym[a][b] / 4              (coupling, a ≠ b)
-h[a]     =  Q_sym[a][a]/2                (local field, diagonal)
-           + Σ_{b≠a} Q_sym[a][b] / 4    (contribution from off-diagonal)
+J[a][b]  =   Q[a][b] / 4                            (a < b, upper triangular)
+h[a]     =  -Q[a][a] / 2                            (diagonal term)
+           - Σ_{b>a} Q[a][b] / 4                   (off-diagonal, a is row)
+           - Σ_{b<a} Q[b][a] / 4                   (off-diagonal, a is column)
 
-offset_Ising  =  Σ_a Q_sym[a][a]/4  +  Σ_{a<b} Q_sym[a][b]/4
+offset_Ising  =  Σ_a Q[a][a]/2  +  Σ_{a<b} Q[a][b]/4
+```
+
+**Sign check:** h is strictly negative for positive Q entries.
+h = −(diagonal/2) − (off-diagonal sum/4). This is correct because
+x=1 (σ=−1) should lower the energy for a negative-profit assignment —
+and h·(−1) > 0, raising energy as expected for a penalty term.
+
+**Verified example:** Q = [[2,1],[0,3]]
+```
+J[0][1] = 1/4
+h[0]    = −2/2 − 1/4 = −5/4
+h[1]    = −3/2 − 1/4 = −7/4
+offset  =  2/2 + 3/2 + 1/4 = 11/4
+
+x=[1,1] → σ=[−1,−1]:
+H = (1/4)(−1)(−1) + (−5/4)(−1) + (−7/4)(−1) + 11/4 = 6  ✓ (= 2+1+3)
+
+x=[1,0] → σ=[−1,+1]:
+H = (1/4)(−1)(+1) + (−5/4)(−1) + (−7/4)(+1) + 11/4 = 2  ✓ (= Q[0][0])
 ```
 
 ### 3.3 No Variable Elimination
