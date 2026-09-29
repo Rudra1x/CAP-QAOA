@@ -156,9 +156,9 @@ def solve_qaoa(
     J, h, ising_offset = qubo_to_ising(Q)
 
     # ── MILP result (needed for warm-start and AR denominator) ────────
-    if milp_result is None and warm_start in ("milp", "milp_qsim"):
-        from src.milp_solver import solve_milp
-        milp_result = solve_milp(instance)
+    if milp_result is None:
+      from src.milp_solver import solve_milp
+      milp_result = solve_milp(instance)
 
     milp_optimal = (
         milp_result["objective"]
@@ -182,6 +182,13 @@ def solve_qaoa(
     # ── Physical layout ───────────────────────────────────────────────
     layout = _get_layout(backend, n_items, n_bins)
 
+    # ── Initial one-hot state: from MILP if available, else bin 0 ─────
+    initial_assignment = (
+        milp_result.get("assignment")
+        if milp_result and milp_result.get("status") == "Optimal"
+        else None
+    )
+
     # ── Tracking state shared with objective closure ───────────────────
     best_profit   = [float("-inf")]
     best_x        = [None]
@@ -195,7 +202,7 @@ def solve_qaoa(
         gamma = params[:p]
         beta  = params[p:]
 
-        circuit = _build_qaoa_circuit(J, h, gamma, beta, n_items, n_bins, layout, n_vars)
+        circuit = _build_qaoa_circuit(J, h, gamma, beta, n_items, n_bins, layout, n_vars, initial_assignment)
 
         use_shots = n_shots if backend != "statevector" else max(n_shots, 1024)
         counts    = _execute_circuit(circuit, qk_backend, use_shots)
@@ -320,15 +327,29 @@ def _build_qaoa_circuit(
     n_bins:  int,
     layout:  Optional[dict],
     n_vars:  int,
+    initial_assignment: Optional[dict] = None,
 ) -> QuantumCircuit:
     """
     Build a p-layer QAOA circuit.
 
-    Step 1: H^⊗n (equal superposition)
+    Step 1: One-hot initial state — item i → its initial bin (default bin 0).
+            XY mixer preserves Hamming weight-1 per item group throughout,
+            guaranteeing n_repaired = 0 in all measurements.
     Step 2: for each layer k: U_C(γ_k) then U_B(β_k)
     """
     qc = QuantumCircuit(n_vars)
-    qc.h(range(n_vars))           # equal superposition
+
+    # One-hot initialisation per item group.
+    # If initial_assignment provided (e.g. from MILP), use that bin.
+    # Otherwise default to bin 0 for every item.
+    for i in range(n_items):
+        bin_j = (
+            initial_assignment[i]
+            if initial_assignment is not None and initial_assignment.get(i, -1) >= 0
+            else 0
+        )
+        first_q = layout[i][bin_j] if layout is not None else i * n_bins + bin_j
+        qc.x(first_q)          # equal superposition
 
     p = len(gamma)
     for k in range(p):

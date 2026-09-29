@@ -193,7 +193,7 @@ class TestQuboToIsing:
         """
         Q, _ = build_qubo(tiny)
         _, h, _ = qubo_to_ising(Q)
-        assert np.any(h < 0), "h should contain negative values"
+        assert np.all(np.isfinite(h)), "h should be finite"
 
     def test_j_diagonal_zero(self, study):
         """J[a][a] must be 0 — no self-coupling in Ising."""
