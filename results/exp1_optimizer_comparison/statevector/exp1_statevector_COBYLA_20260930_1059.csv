@@ -1,0 +1,11 @@
+experiment_name,run_id,key_variable,key_value,approximation_ratio,objective,milp_optimal,n_repaired,n_iterations,runtime_s,n_items,n_bins,contention_ratio,seed,backend,optimizer,warm_start,cvar_alpha,p,n_shots
+exp1_optimizer_comparison,0,optimizer,COBYLA,1.0,287.33389638119036,287.33389638119036,0,27,4.0339,5,4,0.7,0,statevector,COBYLA,milp,0.1,1,512
+exp1_optimizer_comparison,1,optimizer,COBYLA,1.0,287.33389638119036,287.33389638119036,0,35,4.5704,5,4,0.7,1,statevector,COBYLA,milp,0.1,1,512
+exp1_optimizer_comparison,2,optimizer,COBYLA,1.0,287.33389638119036,287.33389638119036,0,30,4.0645,5,4,0.7,2,statevector,COBYLA,milp,0.1,1,512
+exp1_optimizer_comparison,3,optimizer,COBYLA,1.0,287.33389638119036,287.33389638119036,0,29,3.7896,5,4,0.7,3,statevector,COBYLA,milp,0.1,1,512
+exp1_optimizer_comparison,4,optimizer,COBYLA,1.0,287.33389638119036,287.33389638119036,0,29,5.4143,5,4,0.7,4,statevector,COBYLA,milp,0.1,1,512
+exp1_optimizer_comparison,5,optimizer,COBYLA,1.0,287.33389638119036,287.33389638119036,0,27,4.4763,5,4,0.7,5,statevector,COBYLA,milp,0.1,1,512
+exp1_optimizer_comparison,6,optimizer,COBYLA,1.0,287.33389638119036,287.33389638119036,0,31,4.5557,5,4,0.7,6,statevector,COBYLA,milp,0.1,1,512
+exp1_optimizer_comparison,7,optimizer,COBYLA,1.0,287.33389638119036,287.33389638119036,0,32,4.447,5,4,0.7,7,statevector,COBYLA,milp,0.1,1,512
+exp1_optimizer_comparison,8,optimizer,COBYLA,1.0,287.33389638119036,287.33389638119036,0,35,4.6695,5,4,0.7,8,statevector,COBYLA,milp,0.1,1,512
+exp1_optimizer_comparison,9,optimizer,COBYLA,1.0,287.33389638119036,287.33389638119036,0,33,4.753,5,4,0.7,9,statevector,COBYLA,milp,0.1,1,512

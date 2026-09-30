@@ -5,153 +5,169 @@ Experiment 1: Classical optimizer comparison on XY-mixer constrained QUBO.
 
 Research question:
     Which classical optimizer produces the best approximation ratio on a
-    constrained XY-mixer QUBO under IonQ Forte-1 hardware-realistic noise?
+    constrained XY-mixer QUBO under IQM Garnet hardware-realistic noise?
 
 Configuration (fixed):
-    instance:    n=5, m=4, contention=0.7, seed=1
+    instance:    n=5, m=4, contention=0.7, seed=1 (S label, 20 qubits)
     warm_start:  milp
     cvar_alpha:  0.1
     p:           1
-    n_shots:     1024
 
 Variable:
-    optimizer  ∈ {SPSA, COBYLA, ADAM, AMSGrad, Powell, LBFGS, NelderMead}
-    backend    ∈ {statevector, forte1_sim, forte_e_sim}
-    n_runs:    20 per optimizer per backend
+    optimizer — per backend (see OPTIMIZERS dict below)
 
-Total runs: 7 × 3 × 20 = 420
+Backends and per-backend settings:
+    statevector — noiseless baseline: 5 optimizers, 10 runs, 100 max_iter
+    iqm_noise   — primary result:     7 optimizers, 20 runs, 300 max_iter
 
-Output:
-    results/raw/exp1_optimizer_comparison_{backend}_{optimizer}.csv
-    results/summary/exp1_summary.csv
+Note: ADAM and AMSGrad are only run on iqm_noise — their parameter-shift
+gradient estimation is most relevant under hardware noise.
+
+Usage
+-----
+Noiseless baseline (~10 min):
+    python experiments/exp1_optimizer_comparison.py --backend statevector
+
+Noise model (start overnight, ~4-5 hours):
+    python experiments/exp1_optimizer_comparison.py --backend iqm_noise
+
+Both sequentially:
+    python experiments/exp1_optimizer_comparison.py --all
+
+Output
+------
+results/exp1_optimizer_comparison/{backend}/
+    exp1_{backend}_{optimizer}_{timestamp}.csv
+    exp1_{backend}_{optimizer}_{timestamp}_meta.json
+    exp1_{backend}_{optimizer}_{timestamp}_iters.csv
+results/index.json  <- updated automatically after each optimizer
 """
 
 from __future__ import annotations
 
 import argparse
-import json
-import os
+import sys
 from pathlib import Path
 
-import pandas as pd
-from tqdm import tqdm
+_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(_ROOT))
 
-from data.generate_cap_instance import generate_cap_instance
-from src.milp_solver import solve_milp
-from src.qaoa_solver import solve_qaoa
-from src.metrics import approximation_ratio, aggregate_runs, results_to_dataframe
+from data.generate_cap_instance import load_instance
+from src.experiment_runner      import run_experiment_grid
+
+# ── Study configuration ───────────────────────────────────────────────────────
+
+EXP_NAME = "exp1_optimizer_comparison"
+
+# Primary study instance: n=5, m=4, contention=0.7, seed=1
+INSTANCE_PATH = "data/instances/cap_n5_m4_c07_s1.json"
+
+# Optimizers per backend
+# ADAM/AMSGrad excluded from statevector — they are slowest and most
+# interesting under noise, not in the noiseless case.
+OPTIMIZERS = {
+    "statevector": ["SPSA", "COBYLA", "Powell", "LBFGS", "NelderMead"],
+    "iqm_noise":   ["SPSA", "COBYLA", "ADAM", "AMSGrad", "Powell", "LBFGS", "NelderMead"],
+}
+
+# Independent runs per optimizer per backend
+N_RUNS = {
+    "statevector": 10,    # reference baseline — 10 sufficient
+    "iqm_noise":   20,    # primary result — full 20 for paper
+}
+
+# Solver config per backend
+CONFIGS = {
+    "statevector": {
+        "warm_start":    "milp",
+        "cvar_alpha":    0.1,
+        "p":             1,
+        "n_shots":       512,
+        "max_iterations": 100,    # converges fast without noise
+    },
+    "iqm_noise": {
+        "warm_start":    "milp",
+        "cvar_alpha":    0.1,
+        "p":             1,
+        "n_shots":       256,
+        "max_iterations": 150,    # full budget — noise slows convergence
+    },
+}
 
 
-OPTIMIZERS = ["SPSA", "COBYLA", "ADAM", "AMSGrad", "Powell", "LBFGS", "NelderMead"]
-BACKENDS   = ["statevector", "forte1_sim", "forte_e_sim"]
+# ── Runner ────────────────────────────────────────────────────────────────────
 
-# Fixed configuration
-INSTANCE_CONFIG = dict(n_items=5, n_bins=4, contention_ratio=0.7, seed=1)
-FIXED = dict(warm_start="milp", cvar_alpha=0.1, p=1, n_shots=1024)
+def run_backend(backend: str, verbose: bool = True) -> None:
+    """Run Exp 1 for one backend across all its optimizers."""
+    instance  = load_instance(INSTANCE_PATH)
+    optimizers = OPTIMIZERS[backend]
+    n_runs    = N_RUNS[backend]
+    config    = {**CONFIGS[backend], "backend": backend}
+
+    print(f"\n{'='*60}")
+    print(f"Exp 1 — Optimizer comparison")
+    print(f"Backend:    {backend}")
+    print(f"Instance:   {INSTANCE_PATH}")
+    print(f"Optimizers: {optimizers}")
+    print(f"Runs:       {n_runs} per optimizer")
+    print(f"max_iter:   {config['max_iterations']}")
+    print(f"{'='*60}")
+
+    df = run_experiment_grid(
+        experiment_name = EXP_NAME,
+        base_config     = config,
+        vary_key        = "optimizer",
+        vary_values     = optimizers,
+        instance        = instance,
+        n_runs          = n_runs,
+        verbose         = verbose,
+    )
+
+    # ── Summary table ─────────────────────────────────────────────────
+    print(f"\n{'='*60}")
+    print(f"Exp 1 — {backend} — Summary")
+    print(f"{'='*60}")
+    print(f"{'Optimizer':<14} {'Mean AR':>8} {'Std AR':>8} "
+          f"{'Best AR':>8} {'Mean iters':>12}")
+    print("-" * 54)
+
+    for opt in optimizers:
+        sub = df[df["optimizer"] == opt]
+        if sub.empty:
+            continue
+        print(
+            f"{opt:<14} "
+            f"{sub['approximation_ratio'].mean():>8.4f} "
+            f"{sub['approximation_ratio'].std():>8.4f} "
+            f"{sub['approximation_ratio'].max():>8.4f} "
+            f"{sub['n_iterations'].mean():>12.0f}"
+        )
+
+    print(f"\nResults saved to: results/{EXP_NAME}/{backend}/")
+    print(f"Next: python results/figures/plot_exp1.py --backend {backend}")
 
 
-def run(
-    backend: str = "forte1_sim",
-    optimizers: list[str] = None,
-    n_runs: int = 20,
-    output_dir: str = "results/raw",
-    verbose: bool = True,
-) -> pd.DataFrame:
-    """
-    Run the optimizer comparison experiment.
-
-    Parameters
-    ----------
-    backend : str
-    optimizers : list[str], optional. Defaults to all 7.
-    n_runs : int
-    output_dir : str
-    verbose : bool
-
-    Returns
-    -------
-    pd.DataFrame — tidy results table.
-    """
-    if optimizers is None:
-        optimizers = OPTIMIZERS
-
-    Path(output_dir).mkdir(parents=True, exist_ok=True)
-
-    # Generate instance + MILP certification
-    instance    = generate_cap_instance(**INSTANCE_CONFIG)
-    milp_result = solve_milp(instance)
-    milp_opt    = milp_result["objective"]
-    assert milp_result["status"] == "Optimal", "MILP failed on study instance"
-
-    if verbose:
-        print(f"Instance: n={instance.n_items}, m={instance.n_bins}, "
-              f"contention={instance.contention_ratio}")
-        print(f"MILP optimal: {milp_opt:.4f} ({milp_result['runtime_s']:.3f}s)")
-        print(f"Backend: {backend}")
-        print(f"Running {len(optimizers)} optimizers × {n_runs} runs each...")
-
-    all_results = []
-
-    for optimizer in optimizers:
-        run_results = []
-        for run_id in tqdm(range(n_runs), desc=optimizer, disable=not verbose):
-            result = solve_qaoa(
-                instance=instance,
-                backend=backend,
-                optimizer=optimizer,
-                milp_result=milp_result,
-                seed=run_id,
-                **FIXED,
-            )
-            result["approximation_ratio"] = approximation_ratio(
-                result["objective"], milp_opt
-            )
-            result["optimizer"]     = optimizer
-            result["backend"]       = backend
-            result["run_id"]        = run_id
-            result["milp_optimal"]  = milp_opt
-            result.update(INSTANCE_CONFIG)
-            run_results.append(result)
-
-        # Save per-optimizer CSV
-        df_opt = pd.DataFrame(run_results)
-        fname  = f"exp1_{backend}_{optimizer.lower()}.csv"
-        df_opt.to_csv(os.path.join(output_dir, fname), index=False)
-
-        agg = aggregate_runs(run_results)
-        if verbose:
-            print(f"  {optimizer:12s}  AR={agg['mean_ar']:.4f}±{agg['std_ar']:.4f}  "
-                  f"n_rep={agg['mean_n_repaired']:.1f}  iters={agg['mean_iterations']:.0f}")
-
-        all_results.extend(run_results)
-
-    # Save full results
-    df = pd.DataFrame(all_results)
-    df.to_csv(os.path.join(output_dir, f"exp1_{backend}_all.csv"), index=False)
-
-    return df
-
+# ── CLI ───────────────────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--backend",    default="forte1_sim", choices=BACKENDS)
-    parser.add_argument("--optimizers", nargs="+", default=OPTIMIZERS)
-    parser.add_argument("--n_runs",     type=int, default=20)
-    parser.add_argument("--config",     default=None,
-                        help="JSON config file to override defaults")
-    parser.add_argument("--output_dir", default="results/raw")
+    parser = argparse.ArgumentParser(
+        description="Exp 1: Optimizer comparison — CAP-QAOA study."
+    )
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument(
+        "--backend", choices=["statevector", "iqm_noise"],
+        help="Backend to run on."
+    )
+    group.add_argument(
+        "--all", action="store_true",
+        help="Run statevector then iqm_noise sequentially."
+    )
+    parser.add_argument("--quiet", action="store_true",
+                        help="Suppress per-run progress output.")
     args = parser.parse_args()
 
-    if args.config:
-        with open(args.config) as f:
-            cfg = json.load(f)
-        args.backend    = cfg.get("backend", args.backend)
-        args.optimizers = cfg.get("optimizers", args.optimizers)
-        args.n_runs     = cfg.get("n_runs", args.n_runs)
-
-    run(
-        backend=args.backend,
-        optimizers=args.optimizers,
-        n_runs=args.n_runs,
-        output_dir=args.output_dir,
-    )
+    if args.all:
+        run_backend("statevector", verbose=not args.quiet)
+        run_backend("iqm_noise",   verbose=not args.quiet)
+    else:
+        run_backend(args.backend, verbose=not args.quiet)

@@ -46,7 +46,7 @@ import warnings
 from itertools import combinations
 from pathlib import Path
 from typing import Optional
-
+from qiskit.circuit import ParameterVector
 import numpy as np
 from qiskit import QuantumCircuit, transpile
 from qiskit_aer import AerSimulator
@@ -180,14 +180,22 @@ def solve_qaoa(
     )
 
     # ── Physical layout ───────────────────────────────────────────────
-    layout = _get_layout(backend, n_items, n_bins)
-
-    # ── Initial one-hot state: from MILP if available, else bin 0 ─────
+        # ── Initial assignment for one-hot state ──────────────────────────
     initial_assignment = (
         milp_result.get("assignment")
         if milp_result and milp_result.get("status") == "Optimal"
         else None
     )
+
+    # ── Build parameterized circuit ONCE and transpile ONCE ───────────
+        # ── Physical layout (IQM hardware backends only) ──────────────────
+    layout = _get_layout(backend, n_items, n_bins)
+
+    # ── Build parameterized circuit ONCE and transpile ONCE ───────────
+    param_circuit, params_vec = _build_qaoa_circuit_parameterized(
+        J, h, n_items, n_bins, layout, n_vars, p, initial_assignment
+    )
+    transpiled_circuit = transpile(param_circuit, qk_backend, optimization_level=1)
 
     # ── Tracking state shared with objective closure ───────────────────
     best_profit   = [float("-inf")]
@@ -198,14 +206,11 @@ def solve_qaoa(
 
     # ── Objective function ────────────────────────────────────────────
     def objective_fn(params: np.ndarray) -> float:
-        """Build circuit, execute, CVaR decode. Returns CVaR energy (minimise)."""
-        gamma = params[:p]
-        beta  = params[p:]
-
-        circuit = _build_qaoa_circuit(J, h, gamma, beta, n_items, n_bins, layout, n_vars, initial_assignment)
-
-        use_shots = n_shots if backend != "statevector" else max(n_shots, 1024)
-        counts    = _execute_circuit(circuit, qk_backend, use_shots)
+        """Bind parameters, execute pre-transpiled circuit, CVaR decode."""
+        bound  = transpiled_circuit.assign_parameters(
+            dict(zip(params_vec, params.tolist()))
+        )
+        counts = qk_backend.run(bound, shots=n_shots).result().get_counts()
         shot_dist = _compute_shot_energies(counts, Q, meta, n_vars)
         shot_dist_ref[0] = shot_dist
 
@@ -359,6 +364,59 @@ def _build_qaoa_circuit(
     qc.measure_all()
     return qc
 
+def _build_qaoa_circuit_parameterized(
+    J:                  np.ndarray,
+    h:                  np.ndarray,
+    n_items:            int,
+    n_bins:             int,
+    layout:             Optional[dict],
+    n_vars:             int,
+    p:                  int,
+    initial_assignment: Optional[dict] = None,
+) -> tuple[QuantumCircuit, ParameterVector]:
+    """
+    Build QAOA circuit with symbolic ParameterVector angles.
+    Transpile this once, then bind new values per optimizer call.
+    
+    Returns circuit and the ParameterVector [gamma_0,...,gamma_{p-1},
+    beta_0,...,beta_{p-1}] for use with assign_parameters().
+    """
+    params_vec = ParameterVector("theta", 2 * p)
+    qc         = QuantumCircuit(n_vars)
+
+    # One-hot initial state
+    for i in range(n_items):
+        bin_j  = (
+            initial_assignment[i]
+            if initial_assignment is not None
+            and initial_assignment.get(i, -1) >= 0
+            else 0
+        )
+        first_q = layout[i][bin_j] if layout is not None else i * n_bins + bin_j
+        qc.x(first_q)
+
+    for k in range(p):
+        gamma_k = params_vec[k]
+        beta_k  = params_vec[p + k]
+
+        # Problem unitary: ZZ and Z rotations
+        for a in range(n_vars):
+            for b in range(a + 1, n_vars):
+                if abs(J[a, b]) > 1e-10:
+                    qc.rzz(2.0 * float(J[a, b]) * gamma_k, a, b)
+        for a in range(n_vars):
+            if abs(h[a]) > 1e-10:
+                qc.rz(2.0 * float(h[a]) * gamma_k, a)
+
+        # XY mixer
+        for i in range(n_items):
+            qubits = layout[i] if layout is not None else [i * n_bins + j for j in range(n_bins)]
+            for q_a, q_b in combinations(qubits, 2):
+                qc.rxx(2.0 * beta_k, q_a, q_b)
+                qc.ryy(2.0 * beta_k, q_a, q_b)
+
+    qc.measure_all()
+    return qc, params_vec
 
 def _add_problem_unitary(
     qc:     QuantumCircuit,
@@ -423,7 +481,10 @@ def _get_backend(backend_str: str, n_vars: int):
 
     elif backend_str == "iqm_noise":
         noise_model = build_iqm_noise_model()
-        return AerSimulator(noise_model=noise_model)
+        return AerSimulator(
+            method="matrix_product_state",
+            noise_model=noise_model,
+        )
 
     elif backend_str in ("iqm_garnet", "iqm_emerald"):
         try:

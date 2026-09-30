@@ -1,0 +1,7 @@
+experiment_name,run_id,key_variable,key_value,approximation_ratio,objective,milp_optimal,n_repaired,n_iterations,runtime_s,n_items,n_bins,contention_ratio,seed,backend,optimizer,warm_start,cvar_alpha,p,n_shots
+exp1_optimizer_comparison,0,optimizer,SPSA,1.0,287.33389638119036,287.33389638119036,0,601,140.5304,5,4,0.7,0,statevector,SPSA,milp,0.1,1,1024
+exp1_optimizer_comparison,1,optimizer,SPSA,1.0,287.33389638119036,287.33389638119036,0,601,141.3583,5,4,0.7,1,statevector,SPSA,milp,0.1,1,1024
+exp1_optimizer_comparison,2,optimizer,SPSA,1.0,287.33389638119036,287.33389638119036,0,601,146.2933,5,4,0.7,2,statevector,SPSA,milp,0.1,1,1024
+exp1_optimizer_comparison,3,optimizer,SPSA,1.0,287.33389638119036,287.33389638119036,0,601,157.8791,5,4,0.7,3,statevector,SPSA,milp,0.1,1,1024
+exp1_optimizer_comparison,4,optimizer,SPSA,1.0,287.33389638119036,287.33389638119036,0,601,156.0361,5,4,0.7,4,statevector,SPSA,milp,0.1,1,1024
+exp1_optimizer_comparison,5,optimizer,SPSA,1.0,287.33389638119036,287.33389638119036,0,601,154.7309,5,4,0.7,5,statevector,SPSA,milp,0.1,1,1024

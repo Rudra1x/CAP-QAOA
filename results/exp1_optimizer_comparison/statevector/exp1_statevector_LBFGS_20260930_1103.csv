@@ -1,0 +1,11 @@
+experiment_name,run_id,key_variable,key_value,approximation_ratio,objective,milp_optimal,n_repaired,n_iterations,runtime_s,n_items,n_bins,contention_ratio,seed,backend,optimizer,warm_start,cvar_alpha,p,n_shots
+exp1_optimizer_comparison,0,optimizer,LBFGS,1.0,287.33389638119036,287.33389638119036,0,79,9.5845,5,4,0.7,0,statevector,LBFGS,milp,0.1,1,512
+exp1_optimizer_comparison,1,optimizer,LBFGS,1.0,287.33389638119036,287.33389638119036,0,106,12.1496,5,4,0.7,1,statevector,LBFGS,milp,0.1,1,512
+exp1_optimizer_comparison,2,optimizer,LBFGS,1.0,287.33389638119036,287.33389638119036,0,58,6.9736,5,4,0.7,2,statevector,LBFGS,milp,0.1,1,512
+exp1_optimizer_comparison,3,optimizer,LBFGS,1.0,287.33389638119036,287.33389638119036,0,61,7.4541,5,4,0.7,3,statevector,LBFGS,milp,0.1,1,512
+exp1_optimizer_comparison,4,optimizer,LBFGS,0.6433837641099893,184.8659638101199,287.33389638119036,0,52,7.3696,5,4,0.7,4,statevector,LBFGS,milp,0.1,1,512
+exp1_optimizer_comparison,5,optimizer,LBFGS,1.0,287.33389638119036,287.33389638119036,0,112,15.324,5,4,0.7,5,statevector,LBFGS,milp,0.1,1,512
+exp1_optimizer_comparison,6,optimizer,LBFGS,1.0,287.33389638119036,287.33389638119036,0,70,8.528,5,4,0.7,6,statevector,LBFGS,milp,0.1,1,512
+exp1_optimizer_comparison,7,optimizer,LBFGS,0.9602027288080448,275.898791384267,287.33389638119036,0,58,7.3068,5,4,0.7,7,statevector,LBFGS,milp,0.1,1,512
+exp1_optimizer_comparison,8,optimizer,LBFGS,1.0,287.33389638119036,287.33389638119036,0,64,7.4054,5,4,0.7,8,statevector,LBFGS,milp,0.1,1,512
+exp1_optimizer_comparison,9,optimizer,LBFGS,1.0,287.33389638119036,287.33389638119036,0,67,8.5102,5,4,0.7,9,statevector,LBFGS,milp,0.1,1,512

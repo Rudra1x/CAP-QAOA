@@ -1,0 +1,11 @@
+experiment_name,run_id,key_variable,key_value,approximation_ratio,objective,milp_optimal,n_repaired,n_iterations,runtime_s,n_items,n_bins,contention_ratio,seed,backend,optimizer,warm_start,cvar_alpha,p,n_shots
+exp1_optimizer_comparison,0,optimizer,NelderMead,1.0,287.33389638119036,287.33389638119036,0,258,33.3701,5,4,0.7,0,statevector,NelderMead,milp,0.1,1,512
+exp1_optimizer_comparison,1,optimizer,NelderMead,1.0,287.33389638119036,287.33389638119036,0,267,38.0381,5,4,0.7,1,statevector,NelderMead,milp,0.1,1,512
+exp1_optimizer_comparison,2,optimizer,NelderMead,1.0,287.33389638119036,287.33389638119036,0,246,32.4712,5,4,0.7,2,statevector,NelderMead,milp,0.1,1,512
+exp1_optimizer_comparison,3,optimizer,NelderMead,1.0,287.33389638119036,287.33389638119036,0,265,34.2596,5,4,0.7,3,statevector,NelderMead,milp,0.1,1,512
+exp1_optimizer_comparison,4,optimizer,NelderMead,1.0,287.33389638119036,287.33389638119036,0,271,34.7599,5,4,0.7,4,statevector,NelderMead,milp,0.1,1,512
+exp1_optimizer_comparison,5,optimizer,NelderMead,1.0,287.33389638119036,287.33389638119036,0,269,34.2338,5,4,0.7,5,statevector,NelderMead,milp,0.1,1,512
+exp1_optimizer_comparison,6,optimizer,NelderMead,1.0,287.33389638119036,287.33389638119036,0,255,31.5603,5,4,0.7,6,statevector,NelderMead,milp,0.1,1,512
+exp1_optimizer_comparison,7,optimizer,NelderMead,1.0,287.33389638119036,287.33389638119036,0,266,32.8481,5,4,0.7,7,statevector,NelderMead,milp,0.1,1,512
+exp1_optimizer_comparison,8,optimizer,NelderMead,1.0,287.33389638119036,287.33389638119036,0,251,31.1937,5,4,0.7,8,statevector,NelderMead,milp,0.1,1,512
+exp1_optimizer_comparison,9,optimizer,NelderMead,1.0,287.33389638119036,287.33389638119036,0,254,31.8925,5,4,0.7,9,statevector,NelderMead,milp,0.1,1,512

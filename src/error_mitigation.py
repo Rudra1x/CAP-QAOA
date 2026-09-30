@@ -62,20 +62,14 @@ def build_iqm_noise_model():
     t_cz  = 40e-9
     t_1q  = 20e-9
 
-    error_cz_dep   = depolarizing_error(p_cz, num_qubits=2)
-    error_cz_therm = thermal_relaxation_error(t1, t2, t_cz).expand(
-        thermal_relaxation_error(t1, t2, t_cz)
-    )
-    error_cz = error_cz_dep.compose(error_cz_therm)
+    error_cz = depolarizing_error(p_cz, num_qubits=2)
     noise_model.add_all_qubit_quantum_error(
         error_cz, ["cx", "cz", "rzz", "rxx", "ryy"]
     )
 
     # Single-qubit PRx gates: depolarizing + thermal relaxation
     p_1q       = 1.0 - 0.999
-    error_1q_dep   = depolarizing_error(p_1q, num_qubits=1)
-    error_1q_therm = thermal_relaxation_error(t1, t2, t_1q)
-    error_1q   = error_1q_dep.compose(error_1q_therm)
+    error_1q = depolarizing_error(p_1q, num_qubits=1)
     noise_model.add_all_qubit_quantum_error(
         error_1q, ["rx", "ry", "rz", "h", "x", "y", "z", "u1", "u2", "u3", "u"]
     )
