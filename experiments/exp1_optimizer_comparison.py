@@ -66,32 +66,30 @@ INSTANCE_PATH = "data/instances/cap_n5_m4_c07_s1.json"
 # ADAM/AMSGrad excluded from statevector — they are slowest and most
 # interesting under noise, not in the noiseless case.
 OPTIMIZERS = {
-    "statevector": ["SPSA", "COBYLA", "Powell", "LBFGS", "NelderMead"],
+    "statevector": ["SPSA", "COBYLA", "ADAM", "AMSGrad", "Powell", "LBFGS", "NelderMead"],
     "iqm_noise":   ["SPSA", "COBYLA", "ADAM", "AMSGrad", "Powell", "LBFGS", "NelderMead"],
 }
 
-# Independent runs per optimizer per backend
-N_RUNS = {
-    "statevector": 10,    # reference baseline — 10 sufficient
-    "iqm_noise":   20,    # primary result — full 20 for paper
-}
-
-# Solver config per backend
 CONFIGS = {
     "statevector": {
-        "warm_start":    "milp",
-        "cvar_alpha":    0.1,
-        "p":             1,
-        "n_shots":       512,
-        "max_iterations": 100,    # converges fast without noise
-    },
-    "iqm_noise": {
-        "warm_start":    "milp",
+        "warm_start":    "none",    # ← match iqm_noise
         "cvar_alpha":    0.1,
         "p":             1,
         "n_shots":       256,
-        "max_iterations": 150,    # full budget — noise slows convergence
+        "max_iterations": 150,
     },
+    "iqm_noise": {
+        "warm_start":    "none",
+        "cvar_alpha":    0.1,
+        "p":             1,
+        "n_shots":       256,
+        "max_iterations": 150,
+    },
+}
+
+N_RUNS = {
+    "statevector": 20,    # ← match iqm_noise for fair comparison
+    "iqm_noise":   20,
 }
 
 

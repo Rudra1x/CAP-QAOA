@@ -1,0 +1,44 @@
+{
+  "experiment": "exp1_optimizer_comparison",
+  "backend": "iqm_noise",
+  "key_variable": "optimizer",
+  "key_value": "Powell",
+  "timestamp": "2026-10-01T08:49:53.047221+00:00",
+  "config": {
+    "warm_start": "none",
+    "cvar_alpha": 0.1,
+    "p": 1,
+    "n_shots": 256,
+    "max_iterations": 150,
+    "backend": "iqm_noise",
+    "optimizer": "Powell"
+  },
+  "instance": {
+    "n_items": 5,
+    "n_bins": 4,
+    "contention_ratio": 0.7,
+    "seed": 101,
+    "label": "S",
+    "n_qubits": 20
+  },
+  "n_runs": 20,
+  "milp_optimal": 287.33389638119036,
+  "files": {
+    "runs": "exp1_iqmnoise_Powell_20261001_1403.csv",
+    "iterations": "exp1_iqmnoise_Powell_20261001_1403_iters.csv"
+  },
+  "summary": {
+    "mean_ar": 1.0,
+    "std_ar": 0.0,
+    "best_ar": 1.0,
+    "worst_ar": 1.0,
+    "mean_n_repaired": 72.8,
+    "std_n_repaired": 17.145261736118233,
+    "mean_iterations": 103.8,
+    "std_iterations": 46.566726318262916,
+    "mean_runtime_s": 47.79743500000001,
+    "n_runs": 20,
+    "n_optimal": 20,
+    "optimal_probability": 1.0
+  }
+}

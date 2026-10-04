@@ -322,8 +322,10 @@ def box_plot(
     """
     labels = list(data.keys())
     values = [data[k] for k in labels]
-    bp     = ax.boxplot(values, labels=labels, patch_artist=True,
+    bp     = ax.boxplot(values, patch_artist=True,
                         widths=0.5, **kwargs)
+    ax.set_xticks(range(1, len(labels) + 1))
+    ax.set_xticklabels(labels, rotation=30, ha="right")
 
     if colors:
         for patch, lbl in zip(bp["boxes"], labels):

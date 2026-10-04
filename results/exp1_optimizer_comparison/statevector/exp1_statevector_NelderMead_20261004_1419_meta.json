@@ -1,0 +1,44 @@
+{
+  "experiment": "exp1_optimizer_comparison",
+  "backend": "statevector",
+  "key_variable": "optimizer",
+  "key_value": "NelderMead",
+  "timestamp": "2026-10-04T09:07:05.452537+00:00",
+  "config": {
+    "warm_start": "none",
+    "cvar_alpha": 0.1,
+    "p": 1,
+    "n_shots": 256,
+    "max_iterations": 150,
+    "backend": "statevector",
+    "optimizer": "NelderMead"
+  },
+  "instance": {
+    "n_items": 5,
+    "n_bins": 4,
+    "contention_ratio": 0.7,
+    "seed": 101,
+    "label": "S",
+    "n_qubits": 20
+  },
+  "n_runs": 20,
+  "milp_optimal": 287.33389638119036,
+  "files": {
+    "runs": "exp1_statevector_NelderMead_20261004_1419.csv",
+    "iterations": "exp1_statevector_NelderMead_20261004_1419_iters.csv"
+  },
+  "summary": {
+    "mean_ar": 0.991359884831408,
+    "std_ar": 0.03766138888044515,
+    "best_ar": 1.0,
+    "worst_ar": 0.8271976966281612,
+    "mean_n_repaired": 0.0,
+    "std_n_repaired": 0.0,
+    "mean_iterations": 395.4,
+    "std_iterations": 12.25316285699329,
+    "mean_runtime_s": 52.008945000000004,
+    "n_runs": 20,
+    "n_optimal": 19,
+    "optimal_probability": 0.95
+  }
+}

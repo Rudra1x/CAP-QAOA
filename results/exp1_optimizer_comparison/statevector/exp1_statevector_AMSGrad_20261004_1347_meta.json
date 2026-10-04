@@ -1,0 +1,44 @@
+{
+  "experiment": "exp1_optimizer_comparison",
+  "backend": "statevector",
+  "key_variable": "optimizer",
+  "key_value": "AMSGrad",
+  "timestamp": "2026-10-04T08:42:26.838738+00:00",
+  "config": {
+    "warm_start": "none",
+    "cvar_alpha": 0.1,
+    "p": 1,
+    "n_shots": 256,
+    "max_iterations": 150,
+    "backend": "statevector",
+    "optimizer": "AMSGrad"
+  },
+  "instance": {
+    "n_items": 5,
+    "n_bins": 4,
+    "contention_ratio": 0.7,
+    "seed": 101,
+    "label": "S",
+    "n_qubits": 20
+  },
+  "n_runs": 20,
+  "milp_optimal": 287.33389638119036,
+  "files": {
+    "runs": "exp1_statevector_AMSGrad_20261004_1347.csv",
+    "iterations": "exp1_statevector_AMSGrad_20261004_1347_iters.csv"
+  },
+  "summary": {
+    "mean_ar": 0.9639252102539555,
+    "std_ar": 0.13168803880594673,
+    "best_ar": 1.0,
+    "worst_ar": 0.3949524813062893,
+    "mean_n_repaired": 0.0,
+    "std_n_repaired": 0.0,
+    "mean_iterations": 601.0,
+    "std_iterations": 0.0,
+    "mean_runtime_s": 73.054045,
+    "n_runs": 20,
+    "n_optimal": 17,
+    "optimal_probability": 0.85
+  }
+}
