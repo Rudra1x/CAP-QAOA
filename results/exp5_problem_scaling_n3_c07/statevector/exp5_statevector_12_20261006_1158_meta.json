@@ -1,0 +1,44 @@
+{
+  "experiment": "exp5_problem_scaling_n3_c07",
+  "backend": "statevector",
+  "key_variable": "n_qubits",
+  "key_value": "12",
+  "timestamp": "2026-10-06T06:29:21.848869+00:00",
+  "config": {
+    "optimizer": "SPSA",
+    "warm_start": "none",
+    "cvar_alpha": 0.1,
+    "p": 1,
+    "n_shots": 256,
+    "max_iterations": 150,
+    "backend": "statevector"
+  },
+  "instance": {
+    "n_items": 3,
+    "n_bins": 4,
+    "contention_ratio": 0.7,
+    "seed": 1,
+    "label": "XS",
+    "n_qubits": 12
+  },
+  "n_runs": 10,
+  "milp_optimal": 135.3262265840367,
+  "files": {
+    "runs": "exp5_statevector_12_20261006_1158.csv",
+    "iterations": "exp5_statevector_12_20261006_1158_iters.csv"
+  },
+  "summary": {
+    "mean_ar": 1.0,
+    "std_ar": 0.0,
+    "best_ar": 1.0,
+    "worst_ar": 1.0,
+    "mean_n_repaired": 0.0,
+    "std_n_repaired": 0.0,
+    "mean_iterations": 301.0,
+    "std_iterations": 0.0,
+    "mean_runtime_s": 6.328530000000001,
+    "n_runs": 10,
+    "n_optimal": 10,
+    "optimal_probability": 1.0
+  }
+}

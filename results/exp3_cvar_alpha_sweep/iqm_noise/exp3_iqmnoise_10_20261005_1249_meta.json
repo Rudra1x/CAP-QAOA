@@ -1,0 +1,44 @@
+{
+  "experiment": "exp3_cvar_alpha_sweep",
+  "backend": "iqm_noise",
+  "key_variable": "cvar_alpha",
+  "key_value": "1.0",
+  "timestamp": "2026-10-05T07:31:19.796107+00:00",
+  "config": {
+    "backend": "iqm_noise",
+    "optimizer": "SPSA",
+    "warm_start": "milp",
+    "p": 1,
+    "n_shots": 256,
+    "max_iterations": 50,
+    "cvar_alpha": 1.0
+  },
+  "instance": {
+    "n_items": 5,
+    "n_bins": 4,
+    "contention_ratio": 0.7,
+    "seed": 101,
+    "label": "S",
+    "n_qubits": 20
+  },
+  "n_runs": 20,
+  "milp_optimal": 287.33389638119036,
+  "files": {
+    "runs": "exp3_iqmnoise_10_20261005_1249.csv",
+    "iterations": "exp3_iqmnoise_10_20261005_1249_iters.csv"
+  },
+  "summary": {
+    "mean_ar": 1.0,
+    "std_ar": 0.0,
+    "best_ar": 1.0,
+    "worst_ar": 1.0,
+    "mean_n_repaired": 85.65,
+    "std_n_repaired": 15.666125877191206,
+    "mean_iterations": 101.0,
+    "std_iterations": 0.0,
+    "mean_runtime_s": 35.05366000000001,
+    "n_runs": 20,
+    "n_optimal": 20,
+    "optimal_probability": 1.0
+  }
+}
