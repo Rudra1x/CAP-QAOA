@@ -1,0 +1,11 @@
+experiment_name,run_id,key_variable,key_value,approximation_ratio,objective,milp_optimal,n_repaired,n_iterations,runtime_s,n_items,n_bins,contention_ratio,seed,backend,optimizer,warm_start,cvar_alpha,p,n_shots
+exp5_problem_scaling_n5_c07,0,n_qubits,20,1.0,287.33389638119036,287.33389638119036,0,301,39.8153,5,4,0.7,0,statevector,SPSA,none,0.1,1,256
+exp5_problem_scaling_n5_c07,1,n_qubits,20,1.0,287.33389638119036,287.33389638119036,0,301,44.902,5,4,0.7,1,statevector,SPSA,none,0.1,1,256
+exp5_problem_scaling_n5_c07,2,n_qubits,20,1.0,287.33389638119036,287.33389638119036,0,301,47.0507,5,4,0.7,2,statevector,SPSA,none,0.1,1,256
+exp5_problem_scaling_n5_c07,3,n_qubits,20,1.0,287.33389638119036,287.33389638119036,0,301,51.7723,5,4,0.7,3,statevector,SPSA,none,0.1,1,256
+exp5_problem_scaling_n5_c07,4,n_qubits,20,1.0,287.33389638119036,287.33389638119036,0,301,56.8649,5,4,0.7,4,statevector,SPSA,none,0.1,1,256
+exp5_problem_scaling_n5_c07,5,n_qubits,20,1.0,287.33389638119036,287.33389638119036,0,301,59.6641,5,4,0.7,5,statevector,SPSA,none,0.1,1,256
+exp5_problem_scaling_n5_c07,6,n_qubits,20,1.0,287.33389638119036,287.33389638119036,0,301,57.2778,5,4,0.7,6,statevector,SPSA,none,0.1,1,256
+exp5_problem_scaling_n5_c07,7,n_qubits,20,1.0,287.33389638119036,287.33389638119036,0,301,49.6404,5,4,0.7,7,statevector,SPSA,none,0.1,1,256
+exp5_problem_scaling_n5_c07,8,n_qubits,20,1.0,287.33389638119036,287.33389638119036,0,301,54.8489,5,4,0.7,8,statevector,SPSA,none,0.1,1,256
+exp5_problem_scaling_n5_c07,9,n_qubits,20,1.0,287.33389638119036,287.33389638119036,0,301,44.802,5,4,0.7,9,statevector,SPSA,none,0.1,1,256

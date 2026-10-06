@@ -1,0 +1,11 @@
+experiment_name,run_id,key_variable,key_value,approximation_ratio,objective,milp_optimal,n_repaired,n_iterations,runtime_s,n_items,n_bins,contention_ratio,seed,backend,optimizer,warm_start,cvar_alpha,p,n_shots
+exp5_problem_scaling_n3_c07,0,n_qubits,12,1.0,135.3262265840367,135.3262265840367,28,301,55.3047,3,4,0.7,0,iqm_noise,SPSA,none,0.1,1,256
+exp5_problem_scaling_n3_c07,1,n_qubits,12,1.0,135.3262265840367,135.3262265840367,37,301,56.3419,3,4,0.7,1,iqm_noise,SPSA,none,0.1,1,256
+exp5_problem_scaling_n3_c07,2,n_qubits,12,1.0,135.3262265840367,135.3262265840367,29,301,58.6059,3,4,0.7,2,iqm_noise,SPSA,none,0.1,1,256
+exp5_problem_scaling_n3_c07,3,n_qubits,12,1.0,135.3262265840367,135.3262265840367,49,301,56.244,3,4,0.7,3,iqm_noise,SPSA,none,0.1,1,256
+exp5_problem_scaling_n3_c07,4,n_qubits,12,1.0,135.3262265840367,135.3262265840367,49,301,56.2768,3,4,0.7,4,iqm_noise,SPSA,none,0.1,1,256
+exp5_problem_scaling_n3_c07,5,n_qubits,12,1.0,135.3262265840367,135.3262265840367,44,301,60.7945,3,4,0.7,5,iqm_noise,SPSA,none,0.1,1,256
+exp5_problem_scaling_n3_c07,6,n_qubits,12,1.0,135.3262265840367,135.3262265840367,53,301,56.1321,3,4,0.7,6,iqm_noise,SPSA,none,0.1,1,256
+exp5_problem_scaling_n3_c07,7,n_qubits,12,1.0,135.3262265840367,135.3262265840367,37,301,56.2293,3,4,0.7,7,iqm_noise,SPSA,none,0.1,1,256
+exp5_problem_scaling_n3_c07,8,n_qubits,12,1.0,135.3262265840367,135.3262265840367,29,301,55.9124,3,4,0.7,8,iqm_noise,SPSA,none,0.1,1,256
+exp5_problem_scaling_n3_c07,9,n_qubits,12,1.0,135.3262265840367,135.3262265840367,31,301,55.9718,3,4,0.7,9,iqm_noise,SPSA,none,0.1,1,256
