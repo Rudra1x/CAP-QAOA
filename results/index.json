@@ -718,5 +718,89 @@
     "meta_file": "exp5_problem_scaling_n13_c09\\iqm_noise\\exp5_iqmnoise_52_20261006_2150_meta.json",
     "runs_file": "exp5_problem_scaling_n13_c09\\iqm_noise\\exp5_iqmnoise_52_20261006_2150.csv",
     "iters_file": "exp5_problem_scaling_n13_c09\\iqm_noise\\exp5_iqmnoise_52_20261006_2150_iters.csv"
+  },
+  {
+    "experiment": "ablation1_no_cvar",
+    "backend": "statevector",
+    "key_variable": "cvar_alpha",
+    "key_value": "0.1",
+    "timestamp": "2026-10-07T05:09:36.640076+00:00",
+    "n_runs": 20,
+    "mean_ar": 1.0,
+    "meta_file": "ablation1_no_cvar\\statevector\\ablation1_statevector_01_20261007_1029_meta.json",
+    "runs_file": "ablation1_no_cvar\\statevector\\ablation1_statevector_01_20261007_1029.csv",
+    "iters_file": "ablation1_no_cvar\\statevector\\ablation1_statevector_01_20261007_1029_iters.csv"
+  },
+  {
+    "experiment": "ablation1_no_cvar",
+    "backend": "statevector",
+    "key_variable": "cvar_alpha",
+    "key_value": "1.0",
+    "timestamp": "2026-10-07T05:19:55.202318+00:00",
+    "n_runs": 20,
+    "mean_ar": 1.0,
+    "meta_file": "ablation1_no_cvar\\statevector\\ablation1_statevector_10_20261007_1039_meta.json",
+    "runs_file": "ablation1_no_cvar\\statevector\\ablation1_statevector_10_20261007_1039.csv",
+    "iters_file": "ablation1_no_cvar\\statevector\\ablation1_statevector_10_20261007_1039_iters.csv"
+  },
+  {
+    "experiment": "ablation1_no_cvar",
+    "backend": "iqm_noise",
+    "key_variable": "cvar_alpha",
+    "key_value": "0.1",
+    "timestamp": "2026-10-07T05:56:20.585675+00:00",
+    "n_runs": 20,
+    "mean_ar": 1.0,
+    "meta_file": "ablation1_no_cvar\\iqm_noise\\ablation1_iqmnoise_01_20261007_1049_meta.json",
+    "runs_file": "ablation1_no_cvar\\iqm_noise\\ablation1_iqmnoise_01_20261007_1049.csv",
+    "iters_file": "ablation1_no_cvar\\iqm_noise\\ablation1_iqmnoise_01_20261007_1049_iters.csv"
+  },
+  {
+    "experiment": "ablation1_no_cvar",
+    "backend": "iqm_noise",
+    "key_variable": "cvar_alpha",
+    "key_value": "1.0",
+    "timestamp": "2026-10-07T06:33:08.779092+00:00",
+    "n_runs": 20,
+    "mean_ar": 1.0,
+    "meta_file": "ablation1_no_cvar\\iqm_noise\\ablation1_iqmnoise_10_20261007_1126_meta.json",
+    "runs_file": "ablation1_no_cvar\\iqm_noise\\ablation1_iqmnoise_10_20261007_1126.csv",
+    "iters_file": "ablation1_no_cvar\\iqm_noise\\ablation1_iqmnoise_10_20261007_1126_iters.csv"
+  },
+  {
+    "experiment": "exp7_circuit_depth",
+    "backend": "statevector",
+    "key_variable": "p",
+    "key_value": "1",
+    "timestamp": "2026-10-08T05:03:43.718842+00:00",
+    "n_runs": 20,
+    "mean_ar": 1.0,
+    "meta_file": "exp7_circuit_depth\\statevector\\exp7_statevector_1_20261008_1020_meta.json",
+    "runs_file": "exp7_circuit_depth\\statevector\\exp7_statevector_1_20261008_1020.csv",
+    "iters_file": "exp7_circuit_depth\\statevector\\exp7_statevector_1_20261008_1020_iters.csv"
+  },
+  {
+    "experiment": "exp7_circuit_depth",
+    "backend": "statevector",
+    "key_variable": "p",
+    "key_value": "2",
+    "timestamp": "2026-10-08T05:26:15.627880+00:00",
+    "n_runs": 20,
+    "mean_ar": 1.0,
+    "meta_file": "exp7_circuit_depth\\statevector\\exp7_statevector_2_20261008_1033_meta.json",
+    "runs_file": "exp7_circuit_depth\\statevector\\exp7_statevector_2_20261008_1033.csv",
+    "iters_file": "exp7_circuit_depth\\statevector\\exp7_statevector_2_20261008_1033_iters.csv"
+  },
+  {
+    "experiment": "exp7_circuit_depth",
+    "backend": "iqm_noise",
+    "key_variable": "p",
+    "key_value": "1",
+    "timestamp": "2026-10-08T06:03:36.186069+00:00",
+    "n_runs": 20,
+    "mean_ar": 1.0,
+    "meta_file": "exp7_circuit_depth\\iqm_noise\\exp7_iqmnoise_1_20261008_1057_meta.json",
+    "runs_file": "exp7_circuit_depth\\iqm_noise\\exp7_iqmnoise_1_20261008_1057.csv",
+    "iters_file": "exp7_circuit_depth\\iqm_noise\\exp7_iqmnoise_1_20261008_1057_iters.csv"
   }
 ]

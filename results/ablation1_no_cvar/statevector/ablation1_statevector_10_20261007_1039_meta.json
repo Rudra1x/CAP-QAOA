@@ -1,0 +1,44 @@
+{
+  "experiment": "ablation1_no_cvar",
+  "backend": "statevector",
+  "key_variable": "cvar_alpha",
+  "key_value": "1.0",
+  "timestamp": "2026-10-07T05:19:55.202318+00:00",
+  "config": {
+    "optimizer": "SPSA",
+    "warm_start": "none",
+    "p": 1,
+    "n_shots": 256,
+    "max_iterations": 150,
+    "backend": "statevector",
+    "cvar_alpha": 1.0
+  },
+  "instance": {
+    "n_items": 5,
+    "n_bins": 4,
+    "contention_ratio": 0.7,
+    "seed": 101,
+    "label": "S",
+    "n_qubits": 20
+  },
+  "n_runs": 20,
+  "milp_optimal": 287.33389638119036,
+  "files": {
+    "runs": "ablation1_statevector_10_20261007_1039.csv",
+    "iterations": "ablation1_statevector_10_20261007_1039_iters.csv"
+  },
+  "summary": {
+    "mean_ar": 1.0,
+    "std_ar": 0.0,
+    "best_ar": 1.0,
+    "worst_ar": 1.0,
+    "mean_n_repaired": 0.0,
+    "std_n_repaired": 0.0,
+    "mean_iterations": 301.0,
+    "std_iterations": 0.0,
+    "mean_runtime_s": 30.610339999999997,
+    "n_runs": 20,
+    "n_optimal": 20,
+    "optimal_probability": 1.0
+  }
+}
