@@ -1,0 +1,11 @@
+approximation_ratio,objective,n_repaired,feasible_pct,repeat,job_id,size,n_qubits
+0.0,0.0,1024,0.0,0,db48l94lf4us73c2d1ug,n20,80
+0.0,0.0,1024,0.0,1,db48lb04qg6s73c1r03g,n20,80
+0.0,0.0,1024,0.0,2,db48lfimb58s7388rkp0,n20,80
+0.0,0.0,1024,0.0,3,db48lkg4qg6s73c1r0ng,n20,80
+0.0,0.0,1024,0.0,4,db48luqmb58s7388rlm0,n20,80
+0.0,0.0,1024,0.0,5,db48m0o4qg6s73c1r1d0,n20,80
+0.0,0.0,1024,0.0,6,db48m2slf4us73c2d3fg,n20,80
+0.0,0.0,1024,0.0,7,db48m684qg6s73c1r1m0,n20,80
+0.0,0.0,1024,0.0,8,db48m884qg6s73c1r1rg,n20,80
+0.0,0.0,1024,0.0,9,db48makvf2bc73cu8jrg,n20,80

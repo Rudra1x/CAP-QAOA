@@ -1,0 +1,37 @@
+{
+  "experiment": "exp6_hardware",
+  "backend": "ibm_marrakesh",
+  "size": "n7",
+  "n_qubits": 28,
+  "n_items": 7,
+  "n_bins": 4,
+  "timestamp": "2026-10-09T05:33:38.433012+00:00",
+  "params": {
+    "gamma": -1.0794479089461062,
+    "beta": 0.39269908169872414
+  },
+  "milp_optimal": 284.0150435006128,
+  "n_repeats": 10,
+  "n_shots": 1024,
+  "job_ids": [
+    "db47oo84qg6s73c1pfg0",
+    "db47oqqmb58s7388q56g",
+    "db47osklf4us73c2bieg",
+    "db47oug4qg6s73c1pfog",
+    "db47p0g4qg6s73c1pfs0",
+    "db47p284qg6s73c1pg00",
+    "db47p404qg6s73c1pg60",
+    "db47p6amb58s7388q5pg",
+    "db47p884qg6s73c1pghg",
+    "db47pa2mb58s7388q63g"
+  ],
+  "files": {
+    "runs": "exp6_ibm_marrakesh_n7_20261009_1102.csv"
+  },
+  "summary": {
+    "mean_ar": 1.0,
+    "std_ar": 0.0,
+    "mean_n_repaired": 1013.2,
+    "mean_feasible_pct": 1.0546875
+  }
+}

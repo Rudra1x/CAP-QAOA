@@ -1,0 +1,19 @@
+{
+  "experiment": "exp6_hybrid_spsa",
+  "mode": "mitigated",
+  "backend": "ibm_marrakesh",
+  "milp_optimal": 287.33389638119036,
+  "n_shots": 256,
+  "max_iter": 15,
+  "cvar_alpha": 0.1,
+  "seeds": [
+    0
+  ],
+  "mitigated": true,
+  "timestamp": "2026-10-09T07:37:47.262494+00:00",
+  "summary": {
+    "mean_ar": 0.9632458406882309,
+    "std_ar": NaN,
+    "best_ar": 0.9632458406882309
+  }
+}
