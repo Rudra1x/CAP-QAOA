@@ -79,7 +79,7 @@ print(f"\nCircuit: {n_vars}q depth={qc.depth()} gates={sum(qc.count_ops().values
 print(f"\nRunning IQM noise model simulation ({N_REPEATS} repeats)...")
 backend = AerSimulator(method="matrix_product_state",
                        noise_model=build_iqm_noise_model())
-tc = transpile(qc, backend, optimization_level=1)
+tc = transpile(qc, optimization_level=1)
 
 ars, reps = [], []
 for rep in range(N_REPEATS):
