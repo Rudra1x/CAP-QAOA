@@ -1,0 +1,660 @@
+{
+  "split": {
+    "train": [
+      "cap_n5_m4_c07_s2",
+      "cap_n5_m4_c07_s3",
+      "cap_n5_m4_c09_s1",
+      "cap_n5_m4_c09_s2",
+      "cap_n3_m4_c07_s1"
+    ],
+    "test": [
+      "cap_n5_m4_c07_s1",
+      "cap_n5_m4_c07_s4",
+      "cap_n5_m4_c07_s5",
+      "cap_n5_m4_c09_s3",
+      "cap_n3_m4_c09_s1"
+    ]
+  },
+  "rule": {
+    "squared": {
+      "kappa1": 0.0,
+      "kappa2": 0.21544346900318823,
+      "train_valid": 3,
+      "train_mean_gap": 0.016575704994191434
+    },
+    "unbalanced": {
+      "kappa1": 31.622776601683793,
+      "kappa2": 0.21544346900318823,
+      "train_valid": 3,
+      "train_mean_gap": 0.016575704994191677
+    }
+  },
+  "oracle": {
+    "squared": {
+      "cap_n5_m4_c07_s2": {
+        "lam1": 0.0,
+        "lam2": 0.25118864315095824,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.044112682947021704,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c07_s3": {
+        "lam1": 0.0,
+        "lam2": 0.1,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.04323285561571145,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c09_s1": {
+        "lam1": 0.0,
+        "lam2": 1.2589254117941688,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.00151926418784516,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c09_s2": {
+        "lam1": 0.0,
+        "lam2": 0.1995262314968879,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.014169912964177652,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n3_m4_c07_s1": {
+        "lam1": 0.0,
+        "lam2": 1e-05,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.03768535444753307,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c07_s1": {
+        "lam1": 0.0,
+        "lam2": 0.5011872336272725,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.0019435973746615833,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c07_s4": {
+        "lam1": 0.0,
+        "lam2": 0.25118864315095824,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.06915277548126615,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c07_s5": {
+        "lam1": 0.0,
+        "lam2": 0.1,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.0269676822141555,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c09_s3": {
+        "lam1": 0.0,
+        "lam2": 0.15848931924611143,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.00622633182080015,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n3_m4_c09_s1": {
+        "lam1": 0.0,
+        "lam2": 1e-05,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.037686183473599456,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      }
+    },
+    "unbalanced": {
+      "cap_n5_m4_c07_s2": {
+        "lam1": 6309.573444801943,
+        "lam2": 0.25118864315095824,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.04411268294713087,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c07_s3": {
+        "lam1": 10000.0,
+        "lam2": 0.1,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.04323285561587451,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c09_s1": {
+        "lam1": 10000.0,
+        "lam2": 1.0,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.0012258555628719314,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c09_s2": {
+        "lam1": 398.1071705534977,
+        "lam2": 0.25118864315095824,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.012916704194348323,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n3_m4_c07_s1": {
+        "lam1": 10000.0,
+        "lam2": 1e-05,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.03768535444769734,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c07_s1": {
+        "lam1": 3981.0717055349774,
+        "lam2": 0.39810717055349776,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.0001699071870748323,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c07_s4": {
+        "lam1": 10000.0,
+        "lam2": 0.25118864315095824,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.06915277548131156,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c07_s5": {
+        "lam1": 3981.0717055349774,
+        "lam2": 0.1,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.026967682214161088,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c09_s3": {
+        "lam1": 2511.886431509582,
+        "lam2": 0.15848931924611143,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.00622633182083044,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n3_m4_c09_s1": {
+        "lam1": 10000.0,
+        "lam2": 1e-05,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.037686183473734106,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      }
+    }
+  },
+  "evaluation": {
+    "squared_current": {
+      "cap_n5_m4_c07_s2": {
+        "valid": false,
+        "rank_of_optimum": 8,
+        "norm_gap": 0.0,
+        "ground_feasible": true,
+        "ground_profit_ratio": 0.9117665865118534
+      },
+      "cap_n5_m4_c07_s3": {
+        "valid": false,
+        "rank_of_optimum": 523,
+        "norm_gap": 0.0,
+        "ground_feasible": true,
+        "ground_profit_ratio": 0.7019014336940113
+      },
+      "cap_n5_m4_c09_s1": {
+        "valid": false,
+        "rank_of_optimum": 7,
+        "norm_gap": 0.0,
+        "ground_feasible": true,
+        "ground_profit_ratio": 0.9659034137408065
+      },
+      "cap_n5_m4_c09_s2": {
+        "valid": false,
+        "rank_of_optimum": 133,
+        "norm_gap": 0.0,
+        "ground_feasible": true,
+        "ground_profit_ratio": 0.9458437800531306
+      },
+      "cap_n3_m4_c07_s1": {
+        "valid": false,
+        "rank_of_optimum": 40,
+        "norm_gap": 0.0,
+        "ground_feasible": true,
+        "ground_profit_ratio": 0.6384586335264175
+      },
+      "cap_n5_m4_c07_s1": {
+        "valid": false,
+        "rank_of_optimum": 639,
+        "norm_gap": 0.0,
+        "ground_feasible": true,
+        "ground_profit_ratio": 0.6941511674484893
+      },
+      "cap_n5_m4_c07_s4": {
+        "valid": false,
+        "rank_of_optimum": 94,
+        "norm_gap": 0.0,
+        "ground_feasible": true,
+        "ground_profit_ratio": 0.538675639808986
+      },
+      "cap_n5_m4_c07_s5": {
+        "valid": false,
+        "rank_of_optimum": 111,
+        "norm_gap": 0.0,
+        "ground_feasible": true,
+        "ground_profit_ratio": 0.5681113179212828
+      },
+      "cap_n5_m4_c09_s3": {
+        "valid": false,
+        "rank_of_optimum": 60,
+        "norm_gap": 0.0,
+        "ground_feasible": true,
+        "ground_profit_ratio": 0.9458371735920065
+      },
+      "cap_n3_m4_c09_s1": {
+        "valid": false,
+        "rank_of_optimum": 40,
+        "norm_gap": 0.0,
+        "ground_feasible": true,
+        "ground_profit_ratio": 0.8542871899349506
+      }
+    },
+    "squared_rule": {
+      "cap_n5_m4_c07_s2": {
+        "lam1": 0.0,
+        "lam2": 0.22090376237376097,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.039971035673321796,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c07_s3": {
+        "lam1": 0.0,
+        "lam2": 0.16440310407421663,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.025101769114730905,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c09_s1": {
+        "lam1": 0.0,
+        "lam2": 0.14628420532644987,
+        "valid": false,
+        "rank_of_optimum": 5,
+        "norm_gap": 0.0,
+        "ground_feasible": false,
+        "ground_profit_ratio": 1.0628702548379692
+      },
+      "cap_n5_m4_c09_s2": {
+        "lam1": 0.0,
+        "lam2": 0.22090376237376097,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.017805720182904466,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n3_m4_c07_s1": {
+        "lam1": 0.0,
+        "lam2": 0.17855115083553283,
+        "valid": false,
+        "rank_of_optimum": 14,
+        "norm_gap": 0.0,
+        "ground_feasible": true,
+        "ground_profit_ratio": 0.8627756537375617
+      },
+      "cap_n5_m4_c07_s1": {
+        "lam1": 0.0,
+        "lam2": 0.8571959474773992,
+        "valid": false,
+        "rank_of_optimum": 4,
+        "norm_gap": 0.0,
+        "ground_feasible": true,
+        "ground_profit_ratio": 0.9417758618864102
+      },
+      "cap_n5_m4_c07_s4": {
+        "lam1": 0.0,
+        "lam2": 0.17866128460195102,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.06253506562586354,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c07_s5": {
+        "lam1": 0.0,
+        "lam2": 0.18663739316103864,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.026241177114841193,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c09_s3": {
+        "lam1": 0.0,
+        "lam2": 0.2545256309895152,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.003988714234675754,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n3_m4_c09_s1": {
+        "lam1": 0.0,
+        "lam2": 0.17855115083553283,
+        "valid": false,
+        "rank_of_optimum": 7,
+        "norm_gap": 0.0,
+        "ground_feasible": true,
+        "ground_profit_ratio": 0.8858269955295565
+      }
+    },
+    "unbalanced_rule": {
+      "cap_n5_m4_c07_s2": {
+        "lam1": 175.09088553866977,
+        "lam2": 0.22090376237376097,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.039971035673322754,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c07_s3": {
+        "lam1": 154.43888368315535,
+        "lam2": 0.16440310407421663,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.02510176911473155,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c09_s1": {
+        "lam1": 137.41814364341744,
+        "lam2": 0.14628420532644987,
+        "valid": false,
+        "rank_of_optimum": 5,
+        "norm_gap": 0.0,
+        "ground_feasible": false,
+        "ground_profit_ratio": 1.0628702548379692
+      },
+      "cap_n5_m4_c09_s2": {
+        "lam1": 175.09088553866977,
+        "lam2": 0.22090376237376097,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.01780572018290408,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n3_m4_c07_s1": {
+        "lam1": 165.9822573386662,
+        "lam2": 0.17855115083553283,
+        "valid": false,
+        "rank_of_optimum": 14,
+        "norm_gap": 0.0,
+        "ground_feasible": true,
+        "ground_profit_ratio": 0.8627756537375617
+      },
+      "cap_n5_m4_c07_s1": {
+        "lam1": 352.29364349646136,
+        "lam2": 0.8571959474773992,
+        "valid": false,
+        "rank_of_optimum": 4,
+        "norm_gap": 0.0,
+        "ground_feasible": true,
+        "ground_profit_ratio": 0.9417758618864102
+      },
+      "cap_n5_m4_c07_s4": {
+        "lam1": 167.8328977223437,
+        "lam2": 0.17866128460195102,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.06253506562586336,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c07_s5": {
+        "lam1": 158.88881281574567,
+        "lam2": 0.18663739316103864,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.026241177114841214,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c09_s3": {
+        "lam1": 224.15552085447348,
+        "lam2": 0.2545256309895152,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.003988714234673986,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n3_m4_c09_s1": {
+        "lam1": 165.9822573386662,
+        "lam2": 0.17855115083553283,
+        "valid": false,
+        "rank_of_optimum": 7,
+        "norm_gap": 0.0,
+        "ground_feasible": true,
+        "ground_profit_ratio": 0.8858269955295565
+      }
+    },
+    "squared_oracle": {
+      "cap_n5_m4_c07_s2": {
+        "lam1": 0.0,
+        "lam2": 0.25118864315095824,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.044112682947021704,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c07_s3": {
+        "lam1": 0.0,
+        "lam2": 0.1,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.04323285561571145,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c09_s1": {
+        "lam1": 0.0,
+        "lam2": 1.2589254117941688,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.00151926418784516,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c09_s2": {
+        "lam1": 0.0,
+        "lam2": 0.1995262314968879,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.014169912964177652,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n3_m4_c07_s1": {
+        "lam1": 0.0,
+        "lam2": 1e-05,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.03768535444753307,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c07_s1": {
+        "lam1": 0.0,
+        "lam2": 0.5011872336272725,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.0019435973746615833,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c07_s4": {
+        "lam1": 0.0,
+        "lam2": 0.25118864315095824,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.06915277548126615,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c07_s5": {
+        "lam1": 0.0,
+        "lam2": 0.1,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.0269676822141555,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c09_s3": {
+        "lam1": 0.0,
+        "lam2": 0.15848931924611143,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.00622633182080015,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n3_m4_c09_s1": {
+        "lam1": 0.0,
+        "lam2": 1e-05,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.037686183473599456,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      }
+    },
+    "unbalanced_oracle": {
+      "cap_n5_m4_c07_s2": {
+        "lam1": 6309.573444801943,
+        "lam2": 0.25118864315095824,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.04411268294713087,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c07_s3": {
+        "lam1": 10000.0,
+        "lam2": 0.1,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.04323285561587451,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c09_s1": {
+        "lam1": 10000.0,
+        "lam2": 1.0,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.0012258555628719314,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c09_s2": {
+        "lam1": 398.1071705534977,
+        "lam2": 0.25118864315095824,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.012916704194348323,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n3_m4_c07_s1": {
+        "lam1": 10000.0,
+        "lam2": 1e-05,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.03768535444769734,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c07_s1": {
+        "lam1": 3981.0717055349774,
+        "lam2": 0.39810717055349776,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.0001699071870748323,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c07_s4": {
+        "lam1": 10000.0,
+        "lam2": 0.25118864315095824,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.06915277548131156,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c07_s5": {
+        "lam1": 3981.0717055349774,
+        "lam2": 0.1,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.026967682214161088,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n5_m4_c09_s3": {
+        "lam1": 2511.886431509582,
+        "lam2": 0.15848931924611143,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.00622633182083044,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      },
+      "cap_n3_m4_c09_s1": {
+        "lam1": 10000.0,
+        "lam2": 1e-05,
+        "valid": true,
+        "rank_of_optimum": 0,
+        "norm_gap": 0.037686183473734106,
+        "ground_feasible": true,
+        "ground_profit_ratio": 1.0
+      }
+    }
+  }
+}

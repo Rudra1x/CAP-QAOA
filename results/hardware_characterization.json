@@ -1,0 +1,62 @@
+{
+  "leakage_vs_size": {
+    "n5": {
+      "qubits": 20,
+      "mean_pct": 79.833984375,
+      "std_pct": 1.1465082204008021
+    },
+    "n7": {
+      "qubits": 28,
+      "mean_pct": 98.9453125,
+      "std_pct": 0.486759782357259
+    },
+    "n13": {
+      "qubits": 52,
+      "mean_pct": 99.970703125,
+      "std_pct": 0.06591294508892118
+    },
+    "n20": {
+      "qubits": 80,
+      "mean_pct": 100.0,
+      "std_pct": 0.0
+    }
+  },
+  "dd_vs_bare": {
+    "bare": {
+      "calls": 90,
+      "mean_pct": 85.09114583333333,
+      "std_pct": 2.715341813550114
+    },
+    "mitigated": {
+      "calls": 90,
+      "mean_pct": 93.28993055555556,
+      "std_pct": 1.7037797858516381
+    }
+  },
+  "transpilation": {
+    "n5": {
+      "logical": 176,
+      "physical": 2320,
+      "depth": 591,
+      "overhead": 13.2
+    },
+    "n7": {
+      "logical": 274,
+      "physical": 4145,
+      "depth": 735,
+      "overhead": 15.1
+    },
+    "n13": {
+      "logical": 664,
+      "physical": 12013,
+      "depth": 1619,
+      "overhead": 18.1
+    },
+    "n20": {
+      "logical": 1301,
+      "physical": 26385,
+      "depth": 2853,
+      "overhead": 20.3
+    }
+  }
+}

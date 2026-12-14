@@ -29,6 +29,25 @@ Optimizers
 'LBFGS'     : scipy (L-BFGS-B)
 'NelderMead': scipy
 
+Formulations (v3)
+-----------------
+'legacy'            original QUBO (capacity weight 1.1*max profit, one-hot terms
+                    in the circuit, raw gamma). Kept only to reproduce v1/v2.
+'squared_rule'      DEFAULT. lam*(sum d x - C)^2 with lam from a scale rule fitted
+                    on training instances (results/penalty_weights.json).
+'squared_oracle'    same form, per-instance weight tuned against the optimum
+                    (ceiling only).
+'unbalanced_*'      -lam1*h + lam2*h^2. Under the XY mixer the linear term is
+                    constant, so this is equivalent to the squared form.
+For all non-legacy formulations:
+  - one-hot penalty terms are left out of the circuit (constant under XY),
+    but kept in the classical energy used by CVaR so leaked shots are penalized;
+  - gamma is in normalized units: H_C is divided by the one-hot energy range.
+
+Gradient-based optimizers (ADAM, AMSGrad) use central finite differences.
+The v1/v2 code used a pi/2 parameter-shift rule, which is not valid for these
+cost layers (gamma multiplies many terms with different coefficients).
+
 Notes
 -----
 - Qiskit bit ordering: rightmost bit = q[0]. Bitstrings are reversed when
@@ -48,6 +67,7 @@ from pathlib import Path
 from typing import Optional
 from qiskit.circuit import ParameterVector
 import numpy as np
+from src.cap_circuit import spread_w
 from qiskit import QuantumCircuit, transpile
 from qiskit_aer import AerSimulator
 
@@ -58,6 +78,8 @@ from src.qubo_builder import (
     build_qubo, qubo_to_ising, is_feasible,
     x_to_assignment, evaluate_qubo,
 )
+from src.qubo_unbalanced import build_qubo_unbalanced
+from src.penalty_rules   import resolve_weights
 from src.metrics  import approximation_ratio, cvar_decode
 from src.warm_start import get_initial_params
 from src.error_mitigation import build_iqm_noise_model
@@ -94,6 +116,9 @@ def solve_qaoa(
     max_iterations:   int   = 300,
     save_params:      bool  = False,
     params_save_dir:  str   = "results/warm_start_params",
+    formulation:      str   = "squared_rule",
+    weights_path:     Optional[str]  = None,
+    normalize_gamma:  Optional[bool] = None,
 ) -> dict:
     """
     Solve a CAP instance using QAOA.
@@ -152,8 +177,29 @@ def solve_qaoa(
     n_vars = n_items * n_bins
 
     # ── QUBO + Ising ──────────────────────────────────────────────────
-    Q, meta = build_qubo(instance)
-    J, h, ising_offset = qubo_to_ising(Q)
+    # meta (variable map, sizes) always comes from the original builder.
+    Q_legacy, meta = build_qubo(instance)
+    lam1 = lam2 = None
+    if formulation == "legacy":
+        Q_circ = Q_eval = Q_legacy
+    else:
+        wpath = weights_path or str(_ROOT / "results" / "penalty_weights.json")
+        lam1, lam2 = resolve_weights(
+            instance, formulation, _instance_name(n_items, n_bins, c_ratio, inst_seed), wpath)
+        # Circuit Hamiltonian: no one-hot terms (constant under the XY mixer)
+        Q_circ, _, _ = build_qubo_unbalanced(instance, lam1, lam2)
+        # Classical energy for CVaR: one-hot terms kept so leaked shots score badly
+        lam_onehot = 1.1 * n_bins * float(np.max(np.abs(profit)))
+        Q_eval, _, _ = build_qubo_unbalanced(instance, lam1, lam2, lam_onehot=lam_onehot)
+
+    if normalize_gamma is None:
+        normalize_gamma = formulation != "legacy"
+    E_scale = (_onehot_energy_range(Q_circ, n_items, n_bins, seed)
+               if normalize_gamma else 1.0)
+
+    J, h, ising_offset = qubo_to_ising(Q_circ)
+    J_c, h_c = J / E_scale, h / E_scale          # coefficients used in the circuit
+    n_rzz = int(np.count_nonzero(np.triu(np.abs(J) > 1e-10, k=1)))
 
     # ── MILP result (needed for warm-start and AR denominator) ────────
     if milp_result is None:
@@ -170,14 +216,18 @@ def solve_qaoa(
     qk_backend = _get_backend(backend, n_vars)
 
     # ── Initial parameters ────────────────────────────────────────────
-    initial_params = get_initial_params(
-        warm_start       = warm_start,
-        p                = p,
-        instance         = instance,
-        milp_result      = milp_result,
-        qsim_params_path = qsim_params_path,
-        seed             = seed,
-    )
+    if formulation == "legacy":
+        initial_params = get_initial_params(
+            warm_start       = warm_start,
+            p                = p,
+            instance         = instance,
+            milp_result      = milp_result,
+            qsim_params_path = qsim_params_path,
+            seed             = seed,
+        )
+    else:
+        initial_params = _initial_params_normalized(
+            warm_start, p, Q_circ, J_c, E_scale, milp_result, seed)
 
     # ── Physical layout ───────────────────────────────────────────────
         # ── Initial assignment for one-hot state ──────────────────────────
@@ -193,7 +243,7 @@ def solve_qaoa(
 
     # ── Build parameterized circuit ONCE and transpile ONCE ───────────
     param_circuit, params_vec = _build_qaoa_circuit_parameterized(
-        J, h, n_items, n_bins, layout, n_vars, p, initial_assignment
+        J_c, h_c, n_items, n_bins, layout, n_vars, p, initial_assignment
     )
     transpiled_circuit = transpile(param_circuit, qk_backend, optimization_level=1)
 
@@ -211,7 +261,7 @@ def solve_qaoa(
             dict(zip(params_vec, params.tolist()))
         )
         counts = qk_backend.run(bound, shots=n_shots).result().get_counts()
-        shot_dist = _compute_shot_energies(counts, Q, meta, n_vars)
+        shot_dist = _compute_shot_energies(counts, Q_eval, meta, n_vars)
         shot_dist_ref[0] = shot_dist
 
         cvar_e = cvar_decode(shot_dist, cvar_alpha)
@@ -237,14 +287,15 @@ def solve_qaoa(
         })
         return cvar_e
 
-    # ── Gradient function (parameter-shift rule, for ADAM/AMSGrad) ───
+    # ── Gradient function (central finite differences, for ADAM/AMSGrad) ─
+    # The pi/2 parameter-shift rule is not valid here: gamma scales many
+    # cost terms with different coefficients.
+    fd_eps = 0.05 if normalize_gamma else 1e-3
     def gradient_fn(params: np.ndarray) -> np.ndarray:
-        n_params = len(params)
-        grad     = np.zeros(n_params)
-        for k in range(n_params):
-            p_plus         = params.copy();  p_plus[k]  += np.pi / 2
-            p_minus        = params.copy();  p_minus[k] -= np.pi / 2
-            grad[k] = (objective_fn(p_plus) - objective_fn(p_minus)) / 2.0
+        grad = np.zeros(len(params))
+        for k in range(len(params)):
+            step = np.zeros(len(params)); step[k] = fd_eps
+            grad[k] = (objective_fn(params + step) - objective_fn(params - step)) / (2 * fd_eps)
         return grad
 
     # ── Run optimizer ─────────────────────────────────────────────────
@@ -316,7 +367,67 @@ def solve_qaoa(
         "n_bins":              n_bins,
         "contention_ratio":    c_ratio,
         "milp_optimal":        milp_optimal,
+        "formulation":         formulation,
+        "lam1":                lam1,
+        "lam2":                lam2,
+        "E_scale":             E_scale,
+        "n_rzz_per_layer":     n_rzz,
     }
+
+
+# ══════════════════════════════════════════════════════════════════════
+# Formulation helpers (v3)
+# ══════════════════════════════════════════════════════════════════════
+
+def _instance_name(n_items: int, n_bins: int, contention: float, seed: int) -> str:
+    """Matches data/instances/ file stems, e.g. cap_n5_m4_c07_s1."""
+    c = f"{contention:.1f}".replace(".", "")
+    return f"cap_n{n_items}_m{n_bins}_c{c}_s{seed}"
+
+
+def _onehot_energy_range(Q: np.ndarray, n_items: int, n_bins: int,
+                         seed: int, n_samples: int = 20000) -> float:
+    """max(E) - min(E) of x^T Q x over one-hot assignments.
+    Exact when m^n <= 65536, otherwise estimated from random assignments."""
+    total = n_bins ** n_items
+    if total <= 65536:
+        from itertools import product
+        A = np.array(list(product(range(n_bins), repeat=n_items)))
+    else:
+        A = np.random.default_rng(seed).integers(0, n_bins, size=(n_samples, n_items))
+    X = np.zeros((len(A), n_items * n_bins))
+    X[np.arange(len(A))[:, None], np.arange(n_items)[None, :] * n_bins + A] = 1.0
+    E = np.einsum("ka,ab,kb->k", X, Q, X)
+    span = float(E.max() - E.min())
+    return span if span > 0 else 1.0
+
+
+def _initial_params_normalized(warm_start: str, p: int, Q_circ: np.ndarray,
+                               J_c: np.ndarray, E_scale: float,
+                               milp_result: Optional[dict], seed: int) -> np.ndarray:
+    """Initial [gamma_1..gamma_p, beta_1..beta_p] in normalized gamma units.
+
+    none : gamma ~ U(-5pi, 5pi), beta ~ U(0, pi)  (exact scans put the
+           best p=1 gamma near -13 to -14 on the 20-qubit instances)
+    milp : gamma_0 = arctan(E_milp / ||J||_F) * pi/4 with normalized quantities,
+           beta_0 = pi/8; p>1 uses a linear ramp. A heuristic, not a derivation.
+    """
+    rng = np.random.default_rng(seed)
+    if warm_start == "none":
+        return np.concatenate([rng.uniform(-5 * np.pi, 5 * np.pi, p),
+                               rng.uniform(0.0, np.pi, p)])
+    if warm_start == "milp":
+        if not milp_result or milp_result.get("x_vector") is None:
+            raise ValueError("warm_start='milp' needs milp_result with 'x_vector'.")
+        x = np.asarray(milp_result["x_vector"], dtype=float)
+        e_norm = float(x @ Q_circ @ x) / E_scale
+        g0 = np.arctan(e_norm / max(np.linalg.norm(J_c), 1e-12)) * np.pi / 4
+        g0 += rng.normal(0.0, 0.05)
+        gam = np.array([g0 * (k + 1) / p for k in range(p)])
+        bet = np.array([(np.pi / 8) * (1 - k / p) for k in range(p)])
+        return np.concatenate([gam, bet])
+    raise ValueError(f"warm_start='{warm_start}' is only supported with "
+                     "formulation='legacy'. Use 'none' or 'milp'.")
 
 
 # ══════════════════════════════════════════════════════════════════════
@@ -394,6 +505,9 @@ def _build_qaoa_circuit_parameterized(
         )
         first_q = layout[i][bin_j] if layout is not None else i * n_bins + bin_j
         qc.x(first_q)
+        # W state per item group (equal superposition over one-hot states)
+        _grp = layout[i] if layout is not None else [i * n_bins + j for j in range(n_bins)]
+        spread_w(qc, [first_q] + [q for q in _grp if q != first_q])
 
     for k in range(p):
         gamma_k = params_vec[k]

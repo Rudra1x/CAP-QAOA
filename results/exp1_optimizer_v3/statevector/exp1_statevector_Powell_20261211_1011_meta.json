@@ -1,0 +1,54 @@
+{
+  "experiment": "exp1_optimizer_v3",
+  "backend": "statevector",
+  "key_variable": "optimizer",
+  "key_value": "Powell",
+  "timestamp": "2026-12-11T04:43:38.718709+00:00",
+  "init_state": "W",
+  "feasibility": "one-hot + capacity",
+  "formulation": "squared_rule",
+  "config": {
+    "backend": "statevector",
+    "optimizer": "Powell",
+    "warm_start": "none",
+    "cvar_alpha": 0.1,
+    "p": 1,
+    "n_shots": 512,
+    "max_iterations": 8,
+    "formulation": "squared_rule"
+  },
+  "instance": {
+    "n_items": 5,
+    "n_bins": 4,
+    "contention_ratio": 0.7,
+    "seed": 4,
+    "label": "S",
+    "n_qubits": 20
+  },
+  "n_runs": 10,
+  "milp_optimal": 375.66731543913136,
+  "files": {
+    "runs": "exp1_statevector_Powell_20261211_1011.csv",
+    "iterations": "exp1_statevector_Powell_20261211_1011_iters.csv"
+  },
+  "summary": {
+    "mean_ar": 1.0,
+    "std_ar": 0.0,
+    "best_ar": 1.0,
+    "worst_ar": 1.0,
+    "mean_n_repaired": 0.0,
+    "std_n_repaired": 0.0,
+    "mean_iterations": 110.7,
+    "std_iterations": 29.407652065406374,
+    "mean_runtime_s": 15.321560000000002,
+    "n_runs": 10,
+    "n_optimal": 10,
+    "optimal_probability": 1.0,
+    "mean_p_optimal": 0.0744140625,
+    "std_p_optimal": 0.05024801835960141,
+    "mean_feasible_frac": 0.48828125,
+    "std_feasible_frac": 0.08982959580534738,
+    "mean_mean_feasible_ar": 0.6727722492814148,
+    "std_mean_feasible_ar": 0.11961058036184782
+  }
+}

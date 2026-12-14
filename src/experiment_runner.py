@@ -4,30 +4,32 @@ experiment_runner.py
 Orchestrates QAOA experiments with structured result storage.
 
 Storage layout (results/{exp_name}/{backend}/):
-    {stem}.csv          ← one row per run
-    {stem}_meta.json    ← full config + summary stats (citable in paper)
-    {stem}_iters.csv    ← one row per optimizer iteration
+    {stem}.csv          one row per run
+    {stem}_meta.json    full config + summary stats
+    {stem}_iters.csv    one row per optimizer evaluation
 
-Stem convention:
-    {exp_id}_{backend}_{key_value}_{YYYYMMDD_HHMM}
-    e.g. exp1_iqmnoise_SPSA_20261001_1430
-
-Master index:
-    results/index.json  ← one entry per run set; append-only
+Per-run metrics (v2)
+--------------------
+Best-of-samples AR saturates at 1.0 once the shot count approaches the
+size of the feasible space, so each run also records metrics computed on
+the FINAL circuit's shots, using both CAP constraints:
+    p_optimal         fraction of shots that are the optimal assignment
+    feasible_frac     fraction of shots satisfying one-hot + capacity
+    mean_feasible_ar  mean profit / optimum over feasible shots
 
 Public API:
-    run_experiment(...)          → pd.DataFrame
-    run_experiment_grid(...)     → pd.DataFrame
-    load_experiment(...)         → pd.DataFrame
-    load_index(...)              → list[dict]
+    run_experiment(...)       -> pd.DataFrame
+    run_experiment_grid(...)  -> pd.DataFrame
+    load_experiment(...)      -> pd.DataFrame
+    load_index(...)           -> list[dict]
+    load_meta(...)            -> dict
 """
 
 from __future__ import annotations
 
-import hashlib
 import json
 import sys
-import time
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
@@ -41,8 +43,41 @@ sys.path.insert(0, str(_ROOT))
 from src.qaoa_solver  import solve_qaoa
 from src.milp_solver  import solve_milp
 from src.metrics      import approximation_ratio, aggregate_runs
+from src.cap_circuit  import shot_metrics
 
 RESULTS_ROOT = str(_ROOT / "results")
+
+
+# ══════════════════════════════════════════════════════════════════════
+# Instance helpers
+# ══════════════════════════════════════════════════════════════════════
+
+def _instance_fields(instance) -> dict:
+    if hasattr(instance, "n_items"):
+        return {
+            "n_items":   instance.n_items,
+            "n_bins":    instance.n_bins,
+            "c_ratio":   instance.contention_ratio,
+            "inst_seed": instance.seed,
+            "label":     getattr(instance, "label", f"n{instance.n_items}"),
+            "n_qubits":  instance.n_items * instance.n_bins,
+        }
+    return {
+        "n_items":   instance["n_items"],
+        "n_bins":    instance["n_bins"],
+        "c_ratio":   instance["contention_ratio"],
+        "inst_seed": instance["seed"],
+        "label":     instance.get("label", f"n{instance['n_items']}"),
+        "n_qubits":  instance["n_items"] * instance["n_bins"],
+    }
+
+
+def _final_shot_metrics(result: dict, instance, n_items, n_bins, milp_opt) -> dict:
+    dist = result.get("shot_distribution") or []
+    if not dist:
+        return {}
+    counts = Counter(bs for bs, *_ in dist)
+    return shot_metrics(dict(counts), instance, n_items, n_bins, milp_opt)
 
 
 # ══════════════════════════════════════════════════════════════════════
@@ -60,188 +95,120 @@ def run_experiment(
     key_variable:    Optional[str]  = None,
     key_value:       Optional[str]  = None,
 ) -> pd.DataFrame:
-    """
-    Run n_runs independent QAOA trials for one experiment configuration.
+    f = _instance_fields(instance)
 
-    Parameters
-    ----------
-    experiment_name : str
-        E.g. 'exp1_optimizer_comparison'. Determines subdirectory.
-    config : dict
-        Solver configuration. Required keys:
-            backend, optimizer, warm_start, cvar_alpha, p, n_shots,
-            max_iterations.
-    instance : CAPInstance or dict
-    n_runs : int
-        Independent runs. Use 20 for paper results.
-    results_root : str
-        Root for all results. Default: results/.
-    verbose : bool
-    milp_result : dict, optional
-        Pre-computed MILP. Auto-computed if None.
-    key_variable : str, optional
-        What is being varied in this call. E.g. 'optimizer'.
-        Used in filename and metadata.
-    key_value : str, optional
-        The value of key_variable. E.g. 'SPSA'.
-
-    Returns
-    -------
-    pd.DataFrame  — one row per run.
-    """
-    # ── Instance metadata ─────────────────────────────────────────────
-    if hasattr(instance, 'n_items'):
-        n_items   = instance.n_items
-        n_bins    = instance.n_bins
-        c_ratio   = instance.contention_ratio
-        inst_seed = instance.seed
-        label     = getattr(instance, 'label', f"n{instance.n_items}")
-        n_qubits  = instance.n_qubits
-    else:
-        n_items   = instance['n_items']
-        n_bins    = instance['n_bins']
-        c_ratio   = instance['contention_ratio']
-        inst_seed = instance['seed']
-        label     = instance.get('label', f"n{instance['n_items']}")
-        n_qubits  = instance.get('n_qubits', instance['n_items'] * instance['n_bins'])
-
-    # ── MILP (once, shared across all runs) ───────────────────────────
     if milp_result is None:
         if verbose:
             print("  Computing MILP optimal...")
         milp_result = solve_milp(instance)
         if milp_result["status"] != "Optimal":
-            raise RuntimeError(
-                f"MILP returned '{milp_result['status']}'. "
-                "Cannot compute ARs without certified optimal."
-            )
+            raise RuntimeError(f"MILP returned '{milp_result['status']}'.")
     milp_optimal = milp_result["objective"]
 
-    # ── Output directory and filename stem ────────────────────────────
     backend_str = config.get("backend", "unknown")
     out_dir     = _get_output_dir(experiment_name, backend_str, results_root)
     timestamp   = datetime.now().strftime("%Y%m%d_%H%M")
     stem        = _make_stem(experiment_name, backend_str,
-                             key_value or config.get("optimizer", "run"),
-                             timestamp)
+                             key_value or config.get("optimizer", "run"), timestamp)
 
     if verbose:
         print(f"\n{experiment_name}")
-        print(f"  Instance:    {label}, n={n_items}, m={n_bins}, "
-              f"{n_qubits}q, contention={c_ratio}")
+        print(f"  Instance:    {f['label']}, n={f['n_items']}, m={f['n_bins']}, "
+              f"{f['n_qubits']}q, contention={f['c_ratio']}")
         print(f"  MILP optimal:{milp_optimal:.4f}")
         print(f"  Config:      {_config_summary(config)}")
         print(f"  Runs:        {n_runs}")
         print(f"  Output:      {out_dir}/{stem}.*")
 
-    # ── Run loop ──────────────────────────────────────────────────────
-    all_results   = []
-    all_iter_rows = []
+    all_results, all_iter_rows = [], []
 
-    desc = f"{key_value or config.get('optimizer','?')}"
-    for run_id in tqdm(range(n_runs), desc=desc, disable=not verbose):
+    for run_id in tqdm(range(n_runs), desc=str(key_value or config.get("optimizer", "?")),
+                       disable=not verbose):
         result = solve_qaoa(
-            instance         = instance,
-            backend          = config["backend"],
-            optimizer        = config["optimizer"],
-            warm_start       = config.get("warm_start",     "milp"),
-            cvar_alpha       = config.get("cvar_alpha",     0.1),
-            p                = config.get("p",              1),
-            n_shots          = config.get("n_shots",        1024),
-            seed             = run_id,
-            milp_result      = milp_result,
-            max_iterations   = config.get("max_iterations", 300),
-            save_params      = config.get("save_params",    False),
+            instance       = instance,
+            backend        = config["backend"],
+            optimizer      = config["optimizer"],
+            warm_start     = config.get("warm_start",     "milp"),
+            cvar_alpha     = config.get("cvar_alpha",     0.1),
+            p              = config.get("p",              1),
+            n_shots        = config.get("n_shots",        1024),
+            seed           = run_id,
+            milp_result    = milp_result,
+            max_iterations = config.get("max_iterations", 300),
+            save_params    = config.get("save_params",    False),
+            formulation    = config.get("formulation",    "squared_rule"),
         )
-
         if result["approximation_ratio"] is None and milp_optimal > 0:
-            result["approximation_ratio"] = approximation_ratio(
-                result["objective"], milp_optimal
-            )
+            result["approximation_ratio"] = approximation_ratio(result["objective"],
+                                                                milp_optimal)
 
         row = _flatten_result(result, config, run_id, experiment_name,
                               key_variable, key_value)
+        row.update(_final_shot_metrics(result, instance, f["n_items"],
+                                       f["n_bins"], milp_optimal))
         all_results.append(row)
 
         for entry in result.get("iteration_log", []):
             all_iter_rows.append({
-                "run_id":          run_id,
-                "experiment_name": experiment_name,
-                "key_variable":    key_variable,
-                "key_value":       key_value,
-                **{k: v for k, v in entry.items()},
+                "run_id": run_id, "experiment_name": experiment_name,
+                "key_variable": key_variable, "key_value": key_value,
+                **entry,
                 **{k: config.get(k) for k in
                    ["backend", "optimizer", "warm_start", "cvar_alpha", "p"]},
             })
 
-        # Incremental save after each run
-        pd.DataFrame(all_results).to_csv(
-            out_dir / f"{stem}.csv", index=False
-        )
+        pd.DataFrame(all_results).to_csv(out_dir / f"{stem}.csv", index=False)
         if all_iter_rows:
-            pd.DataFrame(all_iter_rows).to_csv(
-                out_dir / f"{stem}_iters.csv", index=False
-            )
+            pd.DataFrame(all_iter_rows).to_csv(out_dir / f"{stem}_iters.csv", index=False)
 
-    df = pd.DataFrame(all_results)
-
-    # ── Aggregate + summary ───────────────────────────────────────────
+    df  = pd.DataFrame(all_results)
     agg = aggregate_runs([
-        {"approximation_ratio": r["approximation_ratio"],
-         "n_repaired":          r["n_repaired"],
-         "n_iterations":        r["n_iterations"],
-         "runtime_s":           r["runtime_s"],
-         "objective":           r["objective"]}
+        {"approximation_ratio": r["approximation_ratio"], "n_repaired": r["n_repaired"],
+         "n_iterations": r["n_iterations"], "runtime_s": r["runtime_s"],
+         "objective": r["objective"]}
         for r in all_results
     ])
+    for col in ("p_optimal", "feasible_frac", "mean_feasible_ar"):
+        if col in df:
+            agg[f"mean_{col}"] = float(df[col].mean())
+            agg[f"std_{col}"]  = float(df[col].std())
 
     if verbose:
         print(f"\n  Results:")
-        print(f"    mean AR:    {agg['mean_ar']:.4f} ± {agg['std_ar']:.4f}")
-        print(f"    best AR:    {agg['best_ar']:.4f}")
-        print(f"    n_repaired: {agg['mean_n_repaired']:.1f}")
-        print(f"    iters:      {agg['mean_iterations']:.0f}")
+        print(f"    best-sample AR:   {agg['mean_ar']:.4f} ± {agg['std_ar']:.4f}")
+        if "mean_p_optimal" in agg:
+            print(f"    P(optimal):       {agg['mean_p_optimal']:.4f} ± {agg['std_p_optimal']:.4f}")
+            print(f"    mean feasible AR: {agg['mean_mean_feasible_ar']:.4f}")
+            print(f"    feasible frac:    {agg['mean_feasible_frac']:.4f}")
+        print(f"    n_repaired:       {agg['mean_n_repaired']:.1f}")
 
-    # ── Save meta sidecar ─────────────────────────────────────────────
     meta = {
-        "experiment":  experiment_name,
-        "backend":     backend_str,
-        "key_variable": key_variable,
-        "key_value":   key_value,
-        "timestamp":   datetime.now(timezone.utc).isoformat(),
-        "config":      config,
-        "instance": {
-            "n_items":          n_items,
-            "n_bins":           n_bins,
-            "contention_ratio": c_ratio,
-            "seed":             inst_seed,
-            "label":            label,
-            "n_qubits":         n_qubits,
-        },
-        "n_runs":      n_runs,
-        "milp_optimal": milp_optimal,
-        "files": {
-            "runs":       f"{stem}.csv",
-            "iterations": f"{stem}_iters.csv",
-        },
+        "experiment": experiment_name, "backend": backend_str,
+        "key_variable": key_variable, "key_value": key_value,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "init_state": "W", "feasibility": "one-hot + capacity",
+        "formulation": config.get("formulation", "squared_rule"),
+        "config": config,
+        "instance": {"n_items": f["n_items"], "n_bins": f["n_bins"],
+                     "contention_ratio": f["c_ratio"], "seed": f["inst_seed"],
+                     "label": f["label"], "n_qubits": f["n_qubits"]},
+        "n_runs": n_runs, "milp_optimal": milp_optimal,
+        "files": {"runs": f"{stem}.csv", "iterations": f"{stem}_iters.csv"},
         "summary": agg,
     }
-    with open(out_dir / f"{stem}_meta.json", "w") as f:
-        json.dump(meta, f, indent=2)
+    with open(out_dir / f"{stem}_meta.json", "w") as fh:
+        json.dump(meta, fh, indent=2)
 
-    # ── Append to master index ────────────────────────────────────────
-    rel_base = Path(experiment_name) / backend_str / stem
+    rel = Path(experiment_name) / backend_str / stem
     _append_to_index({
-        "experiment":   experiment_name,
-        "backend":      backend_str,
-        "key_variable": key_variable,
-        "key_value":    key_value,
-        "timestamp":    meta["timestamp"],
-        "n_runs":       n_runs,
-        "mean_ar":      round(agg["mean_ar"], 4),
-        "meta_file":    str(rel_base) + "_meta.json",
-        "runs_file":    str(rel_base) + ".csv",
-        "iters_file":   str(rel_base) + "_iters.csv",
+        "experiment": experiment_name, "backend": backend_str,
+        "key_variable": key_variable, "key_value": key_value,
+        "timestamp": meta["timestamp"], "n_runs": n_runs,
+        "mean_ar": round(agg["mean_ar"], 4),
+        "mean_p_optimal": round(agg.get("mean_p_optimal", float("nan")), 4),
+        "meta_file": str(rel) + "_meta.json",
+        "runs_file": str(rel) + ".csv",
+        "iters_file": str(rel) + "_iters.csv",
     }, results_root)
 
     return df
@@ -257,45 +224,23 @@ def run_experiment_grid(
     vary_key:        str,
     vary_values:     list,
     instance,
-    n_runs:          int   = 20,
-    results_root:    str   = RESULTS_ROOT,
-    verbose:         bool  = True,
+    n_runs:          int  = 20,
+    results_root:    str  = RESULTS_ROOT,
+    verbose:         bool = True,
 ) -> pd.DataFrame:
-    """
-    Run an experiment across multiple values of one config key.
-
-    Parameters
-    ----------
-    base_config  : dict — base config; vary_key is overridden per value.
-    vary_key     : str  — which config key to sweep, e.g. 'optimizer'.
-    vary_values  : list — values to sweep over.
-
-    Returns
-    -------
-    pd.DataFrame  — all runs concatenated.
-    """
-    all_dfs = []
-
-    # Compute full MILP result once before the loop so ising_energy
-    # is available for warm-start initialization in every optimizer run.
     if verbose:
         print("  Computing MILP optimal (shared across all runs)...")
-    from src.milp_solver import solve_milp
     milp_result = solve_milp(instance)
     if milp_result["status"] != "Optimal":
-        raise RuntimeError(
-            f"MILP returned '{milp_result['status']}'. "
-            "Cannot proceed without certified optimal."
-        )
+        raise RuntimeError(f"MILP returned '{milp_result['status']}'.")
     if verbose:
-        milp_opt = milp_result["objective"]
-        print(f"  MILP optimal: {milp_opt:.4f}")
+        print(f"  MILP optimal: {milp_result['objective']:.4f}")
 
+    dfs = []
     for val in vary_values:
-        config = {**base_config, vary_key: val}
-        df     = run_experiment(
+        dfs.append(run_experiment(
             experiment_name = experiment_name,
-            config          = config,
+            config          = {**base_config, vary_key: val},
             instance        = instance,
             n_runs          = n_runs,
             results_root    = results_root,
@@ -303,172 +248,106 @@ def run_experiment_grid(
             milp_result     = milp_result,
             key_variable    = vary_key,
             key_value       = str(val),
-        )
-
-        all_dfs.append(df)
-
-    return pd.concat(all_dfs, ignore_index=True)
+        ))
+    return pd.concat(dfs, ignore_index=True)
 
 
 # ══════════════════════════════════════════════════════════════════════
-# Public loading utilities
+# Loading utilities
 # ══════════════════════════════════════════════════════════════════════
 
-def load_experiment(
-    exp_name:     str,
-    backend:      Optional[str] = None,
-    key_value:    Optional[str] = None,
-    results_root: str           = RESULTS_ROOT,
-) -> pd.DataFrame:
-    """
-    Load all runs for an experiment from CSV files.
+def load_index(results_root: str = RESULTS_ROOT) -> list[dict]:
+    p = Path(results_root) / "index.json"
+    if not p.exists():
+        return []
+    with open(p) as fh:
+        return json.load(fh)
 
-    Parameters
-    ----------
-    exp_name     : str  — e.g. 'exp1_optimizer_comparison'
-    backend      : str  — filter by backend (optional)
-    key_value    : str  — filter by key value e.g. 'SPSA' (optional)
-    results_root : str
 
-    Returns
-    -------
-    pd.DataFrame — all matching runs concatenated.
-    """
-    index   = load_index(results_root)
-    entries = [
-        e for e in index
-        if e["experiment"] == exp_name
-        and (backend   is None or e["backend"]   == backend)
-        and (key_value is None or e["key_value"] == key_value)
-    ]
-
+def load_experiment(exp_name: str, backend: Optional[str] = None,
+                    key_value: Optional[str] = None,
+                    results_root: str = RESULTS_ROOT) -> pd.DataFrame:
+    entries = [e for e in load_index(results_root)
+               if e["experiment"] == exp_name
+               and (backend   is None or e["backend"]   == backend)
+               and (key_value is None or e["key_value"] == key_value)]
     if not entries:
-        raise FileNotFoundError(
-            f"No results found for experiment='{exp_name}' "
-            f"backend='{backend}' key_value='{key_value}' "
-            f"in {results_root}/index.json"
-        )
-
-    dfs = []
-    for entry in entries:
-        csv_path = Path(results_root) / entry["runs_file"]
-        if csv_path.exists():
-            dfs.append(pd.read_csv(csv_path))
+        raise FileNotFoundError(f"No results for {exp_name}/{backend}/{key_value}")
+    dfs = [pd.read_csv(Path(results_root) / e["runs_file"]) for e in entries
+           if (Path(results_root) / e["runs_file"]).exists()]
     return pd.concat(dfs, ignore_index=True) if dfs else pd.DataFrame()
 
 
-def load_index(results_root: str = RESULTS_ROOT) -> list[dict]:
-    """Load the master results index."""
-    index_path = Path(results_root) / "index.json"
-    if not index_path.exists():
-        return []
-    with open(index_path) as f:
-        return json.load(f)
-
-
-def load_meta(
-    exp_name:     str,
-    backend:      str,
-    key_value:    str,
-    results_root: str = RESULTS_ROOT,
-) -> dict:
-    """Load the metadata sidecar for one specific run set."""
-    index   = load_index(results_root)
-    entries = [
-        e for e in index
-        if e["experiment"] == exp_name
-        and e["backend"]   == backend
-        and e["key_value"] == key_value
-    ]
+def load_meta(exp_name: str, backend: str, key_value: str,
+              results_root: str = RESULTS_ROOT) -> dict:
+    entries = [e for e in load_index(results_root)
+               if e["experiment"] == exp_name and e["backend"] == backend
+               and e["key_value"] == key_value]
     if not entries:
-        raise FileNotFoundError(
-            f"No index entry for {exp_name}/{backend}/{key_value}"
-        )
-    meta_path = Path(results_root) / entries[-1]["meta_file"]
-    with open(meta_path) as f:
-        return json.load(f)
+        raise FileNotFoundError(f"No index entry for {exp_name}/{backend}/{key_value}")
+    with open(Path(results_root) / entries[-1]["meta_file"]) as fh:
+        return json.load(fh)
 
 
 # ══════════════════════════════════════════════════════════════════════
 # Private helpers
 # ══════════════════════════════════════════════════════════════════════
 
-def _get_output_dir(
-    exp_name:     str,
-    backend:      str,
-    results_root: str,
-) -> Path:
-    """Create and return results/{exp_name}/{backend}/."""
+def _get_output_dir(exp_name: str, backend: str, results_root: str) -> Path:
     out = Path(results_root) / exp_name / backend
     out.mkdir(parents=True, exist_ok=True)
     return out
 
 
-def _make_stem(
-    exp_name:  str,
-    backend:   str,
-    key_value: str,
-    timestamp: str,
-) -> str:
-    """
-    Build filename stem.
-    exp1_optimizer_comparison + iqm_noise + SPSA + 20261001_1430
-    → exp1_iqmnoise_SPSA_20261001_1430
-    """
-    exp_id  = exp_name.split("_")[0]             # 'exp1'
-    bk      = backend.replace("_", "").replace("-", "")  # 'iqmnoise'
-    kv      = str(key_value).replace(".", "").replace("-", "")
+def _make_stem(exp_name: str, backend: str, key_value: str, timestamp: str) -> str:
+    exp_id = exp_name.split("_")[0]
+    bk     = backend.replace("_", "").replace("-", "")
+    kv     = str(key_value).replace(".", "").replace("-", "")
     return f"{exp_id}_{bk}_{kv}_{timestamp}"
 
 
 def _append_to_index(entry: dict, results_root: str) -> None:
-    """Append one entry to results/index.json (thread-safe single process)."""
-    index_path = Path(results_root) / "index.json"
+    p = Path(results_root) / "index.json"
     try:
-        with open(index_path) as f:
-            index = json.load(f)
+        with open(p) as fh:
+            index = json.load(fh)
     except (FileNotFoundError, json.JSONDecodeError):
         index = []
     index.append(entry)
-    with open(index_path, "w") as f:
-        json.dump(index, f, indent=2)
+    with open(p, "w") as fh:
+        json.dump(index, fh, indent=2)
 
 
-def _flatten_result(
-    result:       dict,
-    config:       dict,
-    run_id:       int,
-    exp_name:     str,
-    key_variable: Optional[str],
-    key_value:    Optional[str],
-) -> dict:
+def _flatten_result(result: dict, config: dict, run_id: int, exp_name: str,
+                    key_variable: Optional[str], key_value: Optional[str]) -> dict:
     return {
-        "experiment_name":   exp_name,
-        "run_id":            run_id,
-        "key_variable":      key_variable,
-        "key_value":         key_value,
-        # metrics
+        "experiment_name":     exp_name,
+        "run_id":              run_id,
+        "key_variable":        key_variable,
+        "key_value":           key_value,
         "approximation_ratio": result.get("approximation_ratio"),
         "objective":           result.get("objective"),
         "milp_optimal":        result.get("milp_optimal"),
         "n_repaired":          result.get("n_repaired"),
         "n_iterations":        result.get("n_iterations"),
         "runtime_s":           result.get("runtime_s"),
-        # instance
         "n_items":             result.get("n_items"),
         "n_bins":              result.get("n_bins"),
         "contention_ratio":    result.get("contention_ratio"),
         "seed":                result.get("seed"),
-        # config
         "backend":    result.get("backend",    config.get("backend")),
         "optimizer":  result.get("optimizer",  config.get("optimizer")),
         "warm_start": result.get("warm_start", config.get("warm_start")),
         "cvar_alpha": result.get("cvar_alpha", config.get("cvar_alpha")),
         "p":          result.get("p",          config.get("p")),
         "n_shots":    result.get("n_shots",    config.get("n_shots")),
+        "formulation": result.get("formulation", config.get("formulation")),
+        "lam2":        result.get("lam2"),
+        "E_scale":     result.get("E_scale"),
+        "n_rzz_per_layer": result.get("n_rzz_per_layer"),
     }
 
 
 def _config_summary(config: dict) -> str:
-    keys = ["backend", "optimizer", "warm_start", "cvar_alpha", "p"]
-    return "  ".join(f"{k}={config.get(k,'?')}" for k in keys)
+    keys = ["backend", "optimizer", "warm_start", "cvar_alpha", "p", "formulation"]
+    return "  ".join(f"{k}={config.get(k, '?')}" for k in keys)

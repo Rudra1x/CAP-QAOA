@@ -1,0 +1,197 @@
+{
+  "per_instance": {
+    "cap_n5_m4_c07_s1": {
+      "squared": {
+        "valid": false,
+        "rank_of_optimum": 639,
+        "below_infeasible": 336,
+        "below_feasible": 303,
+        "ground_feasible": true,
+        "ground_profit_ratio": 0.6941511674484893
+      },
+      "unbalanced_valid_pairs": 82,
+      "unbalanced_best_rank": 0,
+      "unbalanced_best_pair": [
+        0.01,
+        0.3981071705534969
+      ],
+      "feasible_states": 315,
+      "total_states": 1024
+    },
+    "cap_n5_m4_c07_s2": {
+      "squared": {
+        "valid": false,
+        "rank_of_optimum": 8,
+        "below_infeasible": 0,
+        "below_feasible": 8,
+        "ground_feasible": true,
+        "ground_profit_ratio": 0.9117665865118534
+      },
+      "unbalanced_valid_pairs": 451,
+      "unbalanced_best_rank": 0,
+      "unbalanced_best_pair": [
+        0.01,
+        0.1
+      ],
+      "feasible_states": 296,
+      "total_states": 1024
+    },
+    "cap_n5_m4_c07_s3": {
+      "squared": {
+        "valid": false,
+        "rank_of_optimum": 523,
+        "below_infeasible": 231,
+        "below_feasible": 292,
+        "ground_feasible": true,
+        "ground_profit_ratio": 0.7019014336940113
+      },
+      "unbalanced_valid_pairs": 943,
+      "unbalanced_best_rank": 0,
+      "unbalanced_best_pair": [
+        0.01,
+        0.0001
+      ],
+      "feasible_states": 318,
+      "total_states": 1024
+    },
+    "cap_n5_m4_c07_s4": {
+      "squared": {
+        "valid": false,
+        "rank_of_optimum": 94,
+        "below_infeasible": 0,
+        "below_feasible": 94,
+        "ground_feasible": true,
+        "ground_profit_ratio": 0.538675639808986
+      },
+      "unbalanced_valid_pairs": 1230,
+      "unbalanced_best_rank": 0,
+      "unbalanced_best_pair": [
+        0.01,
+        0.0001
+      ],
+      "feasible_states": 236,
+      "total_states": 1024
+    },
+    "cap_n5_m4_c07_s5": {
+      "squared": {
+        "valid": false,
+        "rank_of_optimum": 111,
+        "below_infeasible": 2,
+        "below_feasible": 109,
+        "ground_feasible": true,
+        "ground_profit_ratio": 0.5681113179212828
+      },
+      "unbalanced_valid_pairs": 410,
+      "unbalanced_best_rank": 0,
+      "unbalanced_best_pair": [
+        0.01,
+        0.025118864315095794
+      ],
+      "feasible_states": 321,
+      "total_states": 1024
+    },
+    "cap_n5_m4_c09_s1": {
+      "squared": {
+        "valid": false,
+        "rank_of_optimum": 7,
+        "below_infeasible": 0,
+        "below_feasible": 7,
+        "ground_feasible": true,
+        "ground_profit_ratio": 0.9659034137408065
+      },
+      "unbalanced_valid_pairs": 82,
+      "unbalanced_best_rank": 0,
+      "unbalanced_best_pair": [
+        0.01,
+        1.122018454301963
+      ],
+      "feasible_states": 60,
+      "total_states": 1024
+    },
+    "cap_n5_m4_c09_s2": {
+      "squared": {
+        "valid": false,
+        "rank_of_optimum": 133,
+        "below_infeasible": 12,
+        "below_feasible": 121,
+        "ground_feasible": true,
+        "ground_profit_ratio": 0.9458437800531306
+      },
+      "unbalanced_valid_pairs": 123,
+      "unbalanced_best_rank": 0,
+      "unbalanced_best_pair": [
+        0.01,
+        0.1412537544622754
+      ],
+      "feasible_states": 180,
+      "total_states": 1024
+    },
+    "cap_n5_m4_c09_s3": {
+      "squared": {
+        "valid": false,
+        "rank_of_optimum": 60,
+        "below_infeasible": 12,
+        "below_feasible": 48,
+        "ground_feasible": true,
+        "ground_profit_ratio": 0.9458371735920065
+      },
+      "unbalanced_valid_pairs": 287,
+      "unbalanced_best_rank": 0,
+      "unbalanced_best_pair": [
+        0.01,
+        0.0501187233627272
+      ],
+      "feasible_states": 144,
+      "total_states": 1024
+    },
+    "cap_n3_m4_c07_s1": {
+      "squared": {
+        "valid": false,
+        "rank_of_optimum": 40,
+        "below_infeasible": 0,
+        "below_feasible": 40,
+        "ground_feasible": true,
+        "ground_profit_ratio": 0.6384586335264175
+      },
+      "unbalanced_valid_pairs": 779,
+      "unbalanced_best_rank": 0,
+      "unbalanced_best_pair": [
+        0.01,
+        0.0001
+      ],
+      "feasible_states": 52,
+      "total_states": 64
+    },
+    "cap_n3_m4_c09_s1": {
+      "squared": {
+        "valid": false,
+        "rank_of_optimum": 40,
+        "below_infeasible": 4,
+        "below_feasible": 36,
+        "ground_feasible": true,
+        "ground_profit_ratio": 0.8542871899349506
+      },
+      "unbalanced_valid_pairs": 861,
+      "unbalanced_best_rank": 0,
+      "unbalanced_best_pair": [
+        0.01,
+        0.0001
+      ],
+      "feasible_states": 48,
+      "total_states": 64
+    }
+  },
+  "best_cover_pair": {
+    "lam1": 0.01,
+    "lam2": 0.0501187233627272,
+    "n_valid": 6,
+    "instances": [
+      "cap_n5_m4_c07_s3",
+      "cap_n5_m4_c07_s4",
+      "cap_n5_m4_c07_s5",
+      "cap_n5_m4_c09_s3",
+      "cap_n3_m4_c07_s1",
+      "cap_n3_m4_c09_s1"
+    ]
+  }
+}

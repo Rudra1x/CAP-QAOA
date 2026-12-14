@@ -21,14 +21,13 @@ Instance sizes:
     n=13 (52q)  — largest hardware result in paper
 
 Parameters:
-    n=5:  loaded from results/best_params_n5_c07.npy (validated)
+    n=5:  loaded from results/best_params_n5_c07_wstate.npy (validated)
     n=7:  computed analytically via MILP warm-start formula
     n=13: computed analytically via MILP warm-start formula
 
 Budget estimate:
     ~5-10s QPU time per 1024-shot execution
-    3 instances × 10 repeats × 10s = 300s = 5 minutes
-    Well within 10-minute monthly budget
+    Measured: ~3s QPU per 1024-shot job -> 4 sizes x 10 repeats ~ 120s
 
 All results saved locally + IBM job IDs stored for portal retrieval.
 
@@ -63,8 +62,9 @@ load_dotenv()
 from data.generate_cap_instance import load_instance
 from src.milp_solver            import solve_milp
 from src.qubo_builder           import build_qubo, qubo_to_ising
-from src.metrics                import approximation_ratio, cvar_decode
+from src.metrics                import approximation_ratio
 from src.warm_start             import get_initial_params
+from src.cap_circuit            import prepare_w_state, group_qubits, decode_counts_full
 
 from qiskit           import QuantumCircuit, transpile
 from qiskit_ibm_runtime import QiskitRuntimeService, SamplerV2 as Sampler
@@ -74,7 +74,7 @@ from qiskit_ibm_runtime import QiskitRuntimeService, SamplerV2 as Sampler
 SIZES = {
     "n5":  {"n_items": 5,  "n_bins": 4, "qubits": 20,
              "instance": "data/instances/cap_n5_m4_c07_s1.json",
-             "params":   "results/best_params_n5_c07.npy"},
+             "params":   "results/best_params_n5_c07_wstate.npy"},
     "n7":  {"n_items": 7,  "n_bins": 4, "qubits": 28,
              "instance": "data/instances/cap_n7_m4_c07_s1.json",
              "params":   None},   # computed analytically
@@ -89,7 +89,7 @@ SIZES = {
 N_REPEATS  = 10      # independent hardware executions per instance
 N_SHOTS    = 1024    # shots per execution
 CVAR_ALPHA = 0.1
-EXP_NAME   = "exp6_hardware"
+EXP_NAME   = "exp6_hardware_v2"   # v2: W-state init + full feasibility
 BACKEND_ID = "ibm_marrakesh"
 
 
@@ -143,14 +143,14 @@ def build_fixed_circuit(
     n_vars:  int,
 ) -> QuantumCircuit:
     """
-    Fixed-parameter QAOA circuit — p=1, XY mixer, one-hot initial state.
+    Fixed-parameter QAOA circuit — p=1, XY mixer, W-state initial state.
     No ParameterVector — angles are bound at build time.
     """
     qc = QuantumCircuit(n_vars)
 
-    # One-hot initial state: item i → bin 0
+    # W-state initial state per item group
     for i in range(n_items):
-        qc.x(i * n_bins)
+        prepare_w_state(qc, group_qubits(i, n_bins))
 
     # Problem unitary
     for a in range(n_vars):
@@ -181,47 +181,18 @@ def decode_counts(
     n_items:    int,
     n_bins:     int,
 ) -> dict:
-    """Decode bitstring counts to AR, n_repaired, and CVaR energy."""
-    best_profit = float("-inf")
-    n_repaired  = 0
-    shot_dist   = []
-
-    for bitstring, count in counts.items():
-        # IBM returns big-endian bitstrings — reverse for little-endian
-        x = np.array([int(b) for b in reversed(bitstring)], dtype=float)
-
-        # Compute profit
-        profit = sum(
-            instance.profit[i, j] * x[i * n_bins + j]
-            for i in range(n_items)
-            for j in range(n_bins)
-        )
-
-        # Check one-hot per item
-        feasible = all(
-            x[i * n_bins:(i + 1) * n_bins].sum() <= 1
-            for i in range(n_items)
-        )
-        if not feasible:
-            n_repaired += count
-
-        # CORRECT — only track profit from feasible shots
-        if feasible and profit > best_profit:
-            best_profit = profit
-
-        # Dummy energy for CVaR (using negative profit as proxy)
-        for _ in range(count):
-            shot_dist.append((bitstring, -profit))
-
-    if best_profit == float("-inf"):
-        ar = 0.0
-    else: 
-        ar = approximation_ratio(best_profit, milp_opt)
+    """Decode counts with BOTH constraints (one-hot and capacity) checked.
+    Profit and AR come from fully feasible shots only."""
+    d = decode_counts_full(counts, instance, n_items, n_bins)
+    best = d["best_profit"]
+    ar   = 0.0 if best is None else approximation_ratio(best, milp_opt)
     return {
         "approximation_ratio": ar,
-        "objective":           best_profit,
-        "n_repaired":          n_repaired,
-        "feasible_pct":        100 * (1 - n_repaired / sum(counts.values())),
+        "objective":           0.0 if best is None else best,
+        "n_repaired":          d["n_onehot_violations"],
+        "n_capacity_only":     d["n_capacity_only"],
+        "n_feasible":          d["n_feasible"],
+        "feasible_pct":        100.0 * d["n_feasible"] / d["n_shots"],
     }
 
 
@@ -374,11 +345,11 @@ if __name__ == "__main__":
     group.add_argument("--size", choices=["n5", "n7", "n13", "n20"],
                        help="Instance size to run.")
     group.add_argument("--all", action="store_true",
-                       help="Run n5, then n7, then n13.")
+                       help="Run n5, n7, n13, n20.")
     args = parser.parse_args()
 
     if args.all:
-        for size in ["n5", "n7", "n13"]:
+        for size in ["n5", "n7", "n13", "n20"]:
             run_size(size)
     else:
         run_size(args.size)

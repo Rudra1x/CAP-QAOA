@@ -1,0 +1,27 @@
+
+=== sweep started 2026-12-10 20:16 ===
+[20:34] cap_n5_m4_c07_s4 squared_oracle: OK, 17.2 min
+[20:55] cap_n5_m4_c07_s5 squared_rule: OK, 21.2 min
+[21:11] cap_n5_m4_c07_s5 squared_oracle: OK, 16.6 min
+[21:33] cap_n5_m4_c09_s3 squared_rule: OK, 21.2 min
+[21:59] cap_n5_m4_c09_s3 squared_oracle: OK, 25.9 min
+[21:59] cap_n3_m4_c09_s1 squared_rule: OK, 0.6 min
+[22:00] cap_n3_m4_c09_s1 squared_oracle: OK, 0.6 min
+[22:19] cap_n5_m4_c07_s2 squared_rule: OK, 18.9 min
+[22:34] cap_n5_m4_c07_s2 squared_oracle: OK, 15.5 min
+[22:51] cap_n5_m4_c07_s3 squared_rule: OK, 16.9 min
+[23:11] cap_n5_m4_c07_s3 squared_oracle: OK, 20.0 min
+[23:27] cap_n5_m4_c09_s1 squared_rule: OK, 15.8 min
+[23:42] cap_n5_m4_c09_s1 squared_oracle: OK, 14.9 min
+[23:56] cap_n5_m4_c09_s2 squared_rule: OK, 14.3 min
+[00:02] cap_n5_m4_c09_s2 squared_oracle: FAILED (exit 1073807364), 5.4 min
+
+[00:02] cap_n3_m4_c07_s1 squared_rule: FAILED (exit 3221226091), 0.0 min
+
+[00:02] cap_n3_m4_c07_s1 squared_oracle: FAILED (exit 3221226091), 0.0 min
+
+
+=== sweep started 2026-12-11 09:19 ===
+[09:30] cap_n5_m4_c09_s2 squared_oracle: OK, 11.7 min
+[09:31] cap_n3_m4_c07_s1 squared_rule: OK, 0.5 min
+[09:31] cap_n3_m4_c07_s1 squared_oracle: OK, 0.6 min
