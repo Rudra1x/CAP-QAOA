@@ -1,0 +1,265 @@
+{
+  "runs": {
+    "s4_random": {
+      "instance": "cap_n5_m4_c07_s4",
+      "p": 0,
+      "dd": false,
+      "job_id": "dch2au2sm80s73dt0a8g",
+      "shots": 2000,
+      "repeats": 5,
+      "params": {
+        "gammas": [
+          0.0
+        ],
+        "betas": [
+          0.0
+        ]
+      },
+      "transpile": {
+        "logical_gates": 176,
+        "physical_gates": 241,
+        "two_qubit_gates": 30,
+        "depth": 24
+      },
+      "metrics": {
+        "p_optimal": [
+          0.0008,
+          0.00024494897427831784
+        ],
+        "feasible_frac": [
+          0.20270000000000002,
+          0.0026381811916545744
+        ],
+        "mean_feasible_ar": [
+          0.4492704964750871,
+          0.004180750961620785
+        ],
+        "onehot_violated": [
+          0.21309999999999998,
+          0.004420407221060073
+        ]
+      },
+      "qpu_seconds": 5.0,
+      "wall_s": 31.1,
+      "timestamp": "2026-12-16T05:45:58.387582+00:00"
+    },
+    "s4_p1": {
+      "instance": "cap_n5_m4_c07_s4",
+      "p": 1,
+      "dd": false,
+      "job_id": "dch2b62sm80s73dt0ahg",
+      "shots": 2000,
+      "repeats": 5,
+      "params": {
+        "gammas": [
+          -13.175574534808147
+        ],
+        "betas": [
+          0.18799183120988994
+        ]
+      },
+      "transpile": {
+        "logical_gates": 176,
+        "physical_gates": 2075,
+        "two_qubit_gates": 493,
+        "depth": 386
+      },
+      "metrics": {
+        "p_optimal": [
+          0.008700000000000001,
+          0.0027313000567495325
+        ],
+        "feasible_frac": [
+          0.1946,
+          0.011257886124845993
+        ],
+        "mean_feasible_ar": [
+          0.5537851888382975,
+          0.014041462900750165
+        ],
+        "onehot_violated": [
+          0.6524,
+          0.014294754282603133
+        ]
+      },
+      "qpu_seconds": 5.0,
+      "wall_s": 11.9,
+      "timestamp": "2026-12-16T05:46:10.370198+00:00"
+    },
+    "s4_p2": {
+      "instance": "cap_n5_m4_c07_s4",
+      "p": 2,
+      "dd": false,
+      "job_id": "dch2b95q9bcs73aa3bc0",
+      "shots": 2000,
+      "repeats": 5,
+      "params": {
+        "gammas": [
+          -9.103880302657455,
+          -13.88234578761813
+        ],
+        "betas": [
+          0.16197738275302817,
+          0.16686716956689931
+        ]
+      },
+      "transpile": {
+        "logical_gates": 296,
+        "physical_gates": 3917,
+        "two_qubit_gates": 943,
+        "depth": 767
+      },
+      "metrics": {
+        "p_optimal": [
+          0.0076,
+          0.0008602325267042625
+        ],
+        "feasible_frac": [
+          0.16260000000000002,
+          0.006143289021363073
+        ],
+        "mean_feasible_ar": [
+          0.5609533359233025,
+          0.003968142569450133
+        ],
+        "onehot_violated": [
+          0.7687,
+          0.009135644476445
+        ]
+      },
+      "qpu_seconds": 6.0,
+      "wall_s": 11.9,
+      "timestamp": "2026-12-16T05:46:22.412396+00:00"
+    },
+    "s1_random": {
+      "instance": "cap_n5_m4_c07_s1",
+      "p": 0,
+      "dd": false,
+      "job_id": "dch2bc2sm80s73dt0aog",
+      "shots": 2000,
+      "repeats": 5,
+      "params": {
+        "gammas": [
+          0.0
+        ],
+        "betas": [
+          0.0
+        ]
+      },
+      "transpile": {
+        "logical_gates": 176,
+        "physical_gates": 241,
+        "two_qubit_gates": 30,
+        "depth": 24
+      },
+      "metrics": {
+        "p_optimal": [
+          0.0006000000000000001,
+          0.0005830951894845301
+        ],
+        "feasible_frac": [
+          0.2785,
+          0.0072318738927058005
+        ],
+        "mean_feasible_ar": [
+          0.4715964014185575,
+          0.009379777114837163
+        ],
+        "onehot_violated": [
+          0.2,
+          0.010222524150130433
+        ]
+      },
+      "qpu_seconds": 5.0,
+      "wall_s": 11.4,
+      "timestamp": "2026-12-16T05:46:34.021140+00:00"
+    },
+    "s1_p1": {
+      "instance": "cap_n5_m4_c07_s1",
+      "p": 1,
+      "dd": false,
+      "job_id": "dch2bf2sm80s73dt0arg",
+      "shots": 2000,
+      "repeats": 5,
+      "params": {
+        "gammas": [
+          6.714003697673654
+        ],
+        "betas": [
+          2.998245943834882
+        ]
+      },
+      "transpile": {
+        "logical_gates": 176,
+        "physical_gates": 2117,
+        "two_qubit_gates": 493,
+        "depth": 393
+      },
+      "metrics": {
+        "p_optimal": [
+          0.0005,
+          0.00044721359549995795
+        ],
+        "feasible_frac": [
+          0.23700000000000002,
+          0.0029832867780352494
+        ],
+        "mean_feasible_ar": [
+          0.5313490001260344,
+          0.004696125783860206
+        ],
+        "onehot_violated": [
+          0.6437,
+          0.00667532770731146
+        ]
+      },
+      "qpu_seconds": 5.0,
+      "wall_s": 10.9,
+      "timestamp": "2026-12-16T05:46:44.981361+00:00"
+    },
+    "s4_p1_dd": {
+      "instance": "cap_n5_m4_c07_s4",
+      "p": 1,
+      "dd": true,
+      "job_id": "dch2bhlq9bcs73aa3bkg",
+      "shots": 2000,
+      "repeats": 5,
+      "params": {
+        "gammas": [
+          -13.175574534808147
+        ],
+        "betas": [
+          0.18799183120988994
+        ]
+      },
+      "transpile": {
+        "logical_gates": 176,
+        "physical_gates": 2075,
+        "two_qubit_gates": 493,
+        "depth": 386
+      },
+      "metrics": {
+        "p_optimal": [
+          0.0059,
+          0.0028354893757515645
+        ],
+        "feasible_frac": [
+          0.1325,
+          0.005310367218940707
+        ],
+        "mean_feasible_ar": [
+          0.5743698505355493,
+          0.016134313533760908
+        ],
+        "onehot_violated": [
+          0.7859999999999999,
+          0.0067749538743817435
+        ]
+      },
+      "qpu_seconds": 5.0,
+      "wall_s": 12.1,
+      "timestamp": "2026-12-16T05:46:57.226149+00:00"
+    }
+  },
+  "backend": "ibm_kingston"
+}
